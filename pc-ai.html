@@ -1,0 +1,1004 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>错题本 · AI 增强原型（PC）</title>
+<style>
+  :root{
+    --bg:#f5f3ee; --card:#ffffff; --paper:#fffdf7; --line:#e6e2d8; --line-soft:#efece4;
+    --ink:#2b2a27; --ink-2:#5d5a53; --ink-3:#8f8b82;
+    --accent:#2f7a63; --accent-soft:#e8f2ee; --accent-ink:#1f5a48;
+    --warn:#b4622f; --warn-soft:#fbeee6;
+    --ai:#4b4fa8; --ai-soft:#eef0fa;
+    --r:14px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{
+    background:var(--bg); color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+    font-size:14px; line-height:1.6; -webkit-font-smoothing:antialiased;
+  }
+  .app{display:grid;grid-template-columns:212px minmax(0,1fr) 372px;height:100vh}
+
+  .side{background:var(--card);border-right:1px solid var(--line);display:flex;flex-direction:column;padding:22px 14px}
+  .brand{display:flex;align-items:center;gap:9px;padding:0 8px 20px}
+  .brand-mark{width:26px;height:26px;border-radius:8px;background:var(--accent);color:#fff;display:grid;place-items:center;font-size:13px;font-weight:600}
+  .brand-name{font-size:15px;font-weight:600;letter-spacing:.2px}
+  .brand-sub{font-size:11px;color:var(--ink-3);margin-left:2px}
+  .nav{display:flex;flex-direction:column;gap:2px}
+  .nav-btn{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:9px;border:0;background:none;color:var(--ink-2);font-size:13.5px;cursor:pointer;text-align:left;transition:.15s}
+  .nav-btn:hover{background:var(--line-soft);color:var(--ink)}
+  .nav-btn.on{background:var(--accent-soft);color:var(--accent-ink);font-weight:600}
+  .nav-dot{width:7px;height:7px;border-radius:50%;background:currentColor;opacity:.35;flex:0 0 auto}
+  .nav-btn.on .nav-dot{opacity:1}
+  .nav-count{margin-left:auto;font-size:11.5px;color:var(--ink-3);font-variant-numeric:tabular-nums}
+  .side-foot{margin-top:auto;padding:14px 8px 0;border-top:1px solid var(--line-soft);font-size:11.5px;color:var(--ink-3);line-height:1.8}
+  .streak{display:flex;align-items:baseline;gap:5px;margin-bottom:6px}
+  .streak b{font-size:19px;color:var(--accent-ink);font-weight:600}
+
+  .main{display:flex;flex-direction:column;min-width:0}
+  .topbar{display:flex;align-items:center;gap:14px;padding:18px 30px;border-bottom:1px solid var(--line);background:rgba(245,243,238,.9);backdrop-filter:blur(6px)}
+  .topbar h1{font-size:16px;font-weight:600}
+  .topbar .sub{font-size:12.5px;color:var(--ink-3)}
+  .mode-pill{margin-left:auto;display:flex;align-items:center;gap:6px;font-size:11.5px;color:var(--ai);background:var(--ai-soft);border:1px solid #dfe2f4;padding:5px 10px;border-radius:99px;cursor:default}
+  .mode-pill i{width:6px;height:6px;border-radius:50%;background:var(--ai)}
+  .scroll{flex:1;overflow:auto;padding:26px 30px 40px}
+
+  .ai{background:var(--card);border-left:1px solid var(--line);display:flex;flex-direction:column;min-width:0}
+  .ai-head{display:flex;align-items:center;gap:8px;padding:17px 20px;border-bottom:1px solid var(--line-soft)}
+  .ai-head .t{font-size:13.5px;font-weight:600}
+  .ai-head .badge{font-size:10.5px;color:var(--ai);background:var(--ai-soft);border-radius:6px;padding:2px 7px}
+  .ai-body{flex:1;overflow:auto;padding:18px 20px 26px}
+  .ai-foot{padding:12px 20px;border-top:1px solid var(--line-soft);font-size:11px;color:var(--ink-3);line-height:1.7}
+
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:18px 20px}
+  .card + .card{margin-top:14px}
+  .card-t{font-size:13px;font-weight:600;margin-bottom:2px}
+  .card-s{font-size:12px;color:var(--ink-3);margin-bottom:14px}
+
+  .paper{background:var(--paper);border:1px solid var(--line);border-radius:var(--r);padding:24px 26px;position:relative;box-shadow:0 1px 2px rgba(43,42,39,.04)}
+  .paper-tag{position:absolute;top:-10px;left:22px;font-size:11px;background:var(--accent-soft);color:var(--accent-ink);border-radius:99px;padding:3px 10px}
+  .q{font-family:"Songti SC","SimSun",Georgia,serif;font-size:18.5px;line-height:2;color:#33312c}
+  .q .blank{display:inline-block;min-width:64px;border-bottom:1px solid #b9b3a5;text-align:center;color:var(--warn);font-family:"Kaiti SC",KaiTi,serif}
+  .answer-wrap{margin-top:20px;border-top:1px dashed var(--line);padding-top:16px;position:relative}
+  .answer-label{font-size:11.5px;color:var(--ink-3);margin-bottom:8px}
+  .answer{font-family:"Songti SC",SimSun,serif;font-size:16px;color:var(--accent-ink);line-height:1.9;transition:.25s}
+  .answer.masked{filter:blur(7px);user-select:none;opacity:.55}
+  .mask{position:absolute;inset:28px 0 0;display:grid;place-items:center;cursor:pointer;border-radius:10px;background:repeating-linear-gradient(45deg,rgba(245,243,238,.55),rgba(245,243,238,.55) 8px,rgba(239,236,228,.75) 8px,rgba(239,236,228,.75) 16px)}
+  .mask span{background:var(--card);border:1px solid var(--line);border-radius:99px;padding:6px 14px;font-size:12px;color:var(--ink-2)}
+  .mask.hide{display:none}
+
+  .judge{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:20px}
+  .btn{border:0;border-radius:11px;padding:13px 16px;font-size:14.5px;font-weight:600;cursor:pointer;transition:.15s;font-family:inherit}
+  .btn:active{transform:translateY(1px)}
+  .btn-right{background:var(--accent);color:#fff}
+  .btn-right:hover{background:var(--accent-ink)}
+  .btn-wrong{background:var(--warn-soft);color:var(--warn);border:1px solid #f0dccf}
+  .btn-wrong:hover{background:#f7e4d8}
+  .btn-ghost{background:var(--line-soft);color:var(--ink-2)}
+  .btn-ghost:hover{background:#e9e5db}
+  .btn-sm{padding:8px 12px;font-size:12.5px;border-radius:9px;font-weight:500}
+  .btn-line{background:#fff;border:1px solid var(--line);color:var(--ink-2)}
+  .btn-line:hover{border-color:#cfc9bb;color:var(--ink)}
+
+  .stepbar{display:flex;align-items:center;gap:10px;margin-bottom:18px}
+  .pips{display:flex;gap:6px}
+  .pip{width:22px;height:5px;border-radius:99px;background:var(--line)}
+  .pip.done{background:var(--accent)}
+  .pip.now{background:var(--accent);opacity:.45}
+  .stepbar .lab{font-size:12px;color:var(--ink-3);margin-left:auto;font-variant-numeric:tabular-nums}
+
+  .cause-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+  .cause{border:1px solid var(--line);background:#fff;border-radius:10px;padding:10px 12px;text-align:left;cursor:pointer;font-family:inherit;transition:.15s}
+  .cause:hover{border-color:#c9c3b4}
+  .cause.on{border-color:var(--ai);background:var(--ai-soft);color:var(--ai);font-weight:600}
+  .cause .k{font-size:13px;display:block}
+  .cause .d{font-size:11px;color:var(--ink-3);display:block;margin-top:1px}
+  .cause.on .d{color:var(--ai);opacity:.75}
+
+  .ai-say{background:var(--ai-soft);border:1px solid #dfe2f4;border-radius:12px;padding:14px 15px;font-size:13px;line-height:1.75;color:#33365e}
+  .ai-say .who{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--ai);margin-bottom:7px}
+  .ai-say .who b{font-weight:600}
+  .fact{display:flex;gap:8px;font-size:11.5px;color:var(--ink-3);margin-top:10px}
+  .conf{display:inline-flex;align-items:center;gap:5px;background:#fff;border:1px solid #dfe2f4;border-radius:99px;padding:2px 8px;font-size:11px;color:var(--ai)}
+  .conf i{width:6px;height:6px;border-radius:50%;background:var(--ai);display:inline-block}
+
+  .chat{display:flex;flex-direction:column;gap:12px}
+  .bubble{font-size:13px;line-height:1.75;padding:12px 14px;border-radius:12px;max-width:100%}
+  .bubble.ai{background:var(--ai-soft);border:1px solid #dfe2f4;color:#33365e;border-top-left-radius:4px}
+  .bubble.me{background:var(--accent-soft);border:1px solid #d5e7df;color:var(--accent-ink);align-self:flex-end;border-top-right-radius:4px}
+  .bubble .n{display:block;font-size:10.5px;opacity:.6;margin-bottom:4px}
+  .reply{display:flex;gap:8px;margin-top:12px}
+  .reply input{flex:1;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:13px;font-family:inherit;outline:none}
+  .reply input:focus{border-color:var(--ai)}
+
+  .list{display:flex;flex-direction:column;gap:10px}
+  .row{display:flex;gap:12px;align-items:flex-start;padding:13px 15px;border:1px solid var(--line);border-radius:12px;background:var(--card);cursor:pointer;transition:.15s}
+  .row:hover{border-color:#cfc9bb}
+  .row-main{flex:1;min-width:0}
+  .row-q{font-size:13px;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-family:"Songti SC",SimSun,serif}
+  .row-meta{display:flex;gap:7px;margin-top:6px;flex-wrap:wrap}
+  .chip{font-size:11px;padding:2px 8px;border-radius:99px;background:var(--line-soft);color:var(--ink-2)}
+  .chip.sub{background:var(--accent-soft);color:var(--accent-ink)}
+  .chip.cause{background:var(--warn-soft);color:var(--warn)}
+  .chip.ai{background:var(--ai-soft);color:var(--ai)}
+  .chip.ok{background:#e9f1e9;color:#3f6b46}
+  .filters{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap}
+  .f{border:1px solid var(--line);background:#fff;border-radius:99px;padding:5px 13px;font-size:12px;cursor:pointer;color:var(--ink-2);font-family:inherit}
+  .f.on{background:var(--ink);border-color:var(--ink);color:#fff}
+
+  .stat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:18px}
+  .stat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+  .stat .n{font-size:24px;font-weight:600;letter-spacing:-.5px;font-variant-numeric:tabular-nums}
+  .stat .l{font-size:11.5px;color:var(--ink-3);margin-top:2px}
+  .report{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:22px 24px;font-size:13.5px;line-height:1.95}
+  .report h3{font-size:14px;margin:0 0 8px}
+  .report p{margin:0 0 12px;color:#3d3b36}
+  .report .hl{background:linear-gradient(transparent 62%, #f6ead0 62%);padding:0 2px}
+  table{border-collapse:collapse;width:100%;font-size:12.5px}
+  th,td{border-bottom:1px solid var(--line-soft);padding:8px 10px;text-align:left}
+  th{color:var(--ink-3);font-weight:500;font-size:11.5px}
+  td.num{font-variant-numeric:tabular-nums}
+
+  .empty{text-align:center;padding:40px 20px;color:var(--ink-3);font-size:13px}
+  .note{font-size:11.5px;color:var(--ink-3);line-height:1.8}
+  .kbd{font-family:ui-monospace,Consolas,monospace;font-size:11px;background:var(--line-soft);padding:1px 5px;border-radius:4px}
+  code{font-family:ui-monospace,Consolas,monospace;font-size:11.5px}
+  pre{background:#2b2a27;color:#eae7dd;border-radius:10px;padding:14px 16px;font-size:11.5px;line-height:1.75;overflow:auto;font-family:ui-monospace,Consolas,monospace}
+  .toggle{display:flex;align-items:center;justify-content:space-between;padding:11px 0;border-bottom:1px solid var(--line-soft);font-size:13px}
+  .toggle:last-child{border-bottom:0}
+  .sw{width:38px;height:22px;border-radius:99px;background:var(--line);position:relative;cursor:pointer;transition:.2s;flex:0 0 auto}
+  .sw.on{background:var(--accent)}
+  .sw::after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:.2s}
+  .sw.on::after{left:19px}
+  .toggle em{display:block;font-style:normal;font-size:11.5px;color:var(--ink-3);margin-top:1px}
+
+  .kv{display:flex;align-items:baseline;gap:12px;padding:9px 0;border-bottom:1px solid var(--line-soft);font-size:12.5px}
+  .kv:last-child{border-bottom:0}
+  .kv span{color:var(--ink-3);flex:0 0 76px}
+  .kv b{font-weight:500;color:var(--ink)}
+  .tag{display:inline-block;font-size:11px;border-radius:6px;padding:2px 8px;margin-right:6px}
+  .tag.ok{background:var(--accent-soft);color:var(--accent-ink)}
+  .tag.bad{background:var(--warn-soft);color:var(--warn)}
+  .field{display:block;margin-bottom:10px}
+  .field span{display:block;font-size:11.5px;color:var(--ink-3);margin-bottom:4px}
+  .field input{width:100%;border:1px solid var(--line);border-radius:9px;padding:9px 11px;font-size:12.5px;font-family:inherit;background:#fff;color:var(--ink)}
+  .field input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+  .row-btns{display:flex;gap:8px;margin-top:12px}
+  .row-btns .btn{flex:1}
+  .review-wrap{min-height:calc(100vh - 128px);display:flex;flex-direction:column}
+  .review-foot{margin-top:auto;padding-top:26px;display:flex;align-items:center;gap:14px;font-size:11.5px;color:var(--ink-3);border-top:1px solid var(--line-soft)}
+  .review-foot .keys{margin-left:auto;display:flex;gap:10px}
+  .history{display:flex;gap:16px;margin-top:14px;padding:11px 14px;background:rgba(255,255,255,.6);border:1px solid var(--line-soft);border-radius:10px;font-size:12px;color:var(--ink-2)}
+  .history b{color:var(--ink);font-weight:600}
+  .history span{margin-left:auto;color:var(--ink-3)}
+  .one{grid-template-columns:1fr}
+  .locked{padding:14px 16px;border:1px dashed #cfd3ea;background:var(--ai-soft);color:#33365e;border-radius:11px;font-size:12.5px;text-align:center}
+  .finish{max-width:520px;margin:0 auto;text-align:center;padding:16px 0}  .finish .big{font-size:34px;font-weight:600;letter-spacing:-1px;color:var(--accent-ink)}
+  .finish .t{font-size:13px;color:var(--ink-3);margin-top:6px}
+  .mini-trend{display:flex;align-items:flex-end;gap:6px;height:56px;margin:14px 0 4px}
+  .mini-trend span{flex:1;background:var(--accent-soft);border-radius:4px 4px 0 0;position:relative}
+  .mini-trend span i{position:absolute;left:0;right:0;bottom:0;background:var(--accent);border-radius:4px 4px 0 0;display:block}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="side">
+    <div class="brand">
+      <div class="brand-mark">错</div>
+      <div>
+        <div class="brand-name">错题本</div>
+        <div class="brand-sub">AI 增强原型 v0.1</div>
+      </div>
+    </div>
+    <nav class="nav" id="nav">
+      <button class="nav-btn on" data-view="review"><span class="nav-dot"></span>今日复习<span class="nav-count" id="c-today">0</span></button>
+      <button class="nav-btn" data-view="lib"><span class="nav-dot"></span>错题库<span class="nav-count" id="c-lib">0</span></button>
+      <button class="nav-btn" data-view="report"><span class="nav-dot"></span>诊断报告<span class="nav-dot"></span></button>
+      <button class="nav-btn" data-view="settings"><span class="nav-dot"></span>AI 与设置</button>
+    </nav>
+    <div class="side-foot">
+      <div class="streak"><b>6</b><span>天连续复习</span></div>
+      今天已过 <span id="c-done">0</span> / 5<br>
+      错题共 <span id="c-all">0</span> 道，已掌握 <span id="c-ok">0</span> 道
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <h1 id="page-title">今日复习</h1>
+      <span class="sub" id="page-sub">按遗忘曲线排的 5 道，做不完也没关系</span>
+      <span class="mode-pill" id="modePill" title="当前为本地规则模拟，未接入真实模型；接口已预留"><i></i>AI 模拟中</span>
+    </header>
+    <div class="scroll" id="stage"></div>
+  </main>
+
+  <aside class="ai">
+    <div class="ai-head">
+      <span class="t">AI 助教</span>
+      <span class="badge">建议，不是判决</span>
+    </div>
+    <div class="ai-body" id="aiBody"></div>
+    <div class="ai-foot">AI 的判断可能出错。你可以直接改，改完以你的为准。</div>
+  </aside>
+</div>
+
+<script>
+/* ============================================================
+   1. 数据（原型用本地种子数据 + localStorage，不接真实题库）
+   ============================================================ */
+const LS_KEY = 'mistake_ai_proto_v1';
+
+/* ============================================================
+   AI 配置的唯一写入口就在这一端。
+   配置存云端（共享后端 /api/config），移动端只读，不提供任何本地设置项。
+   ============================================================ */
+const REMOTE_API = 'https://mistake-book-shared.app.workbuddy.host';
+const SHARE = '2GG5SQAFKJ';
+const CFG_LOCAL = 'mistake_ai_cfg_v1';
+const CFG_DEFAULT = {
+  provider:'mock', baseUrl:'', model:'本地规则模拟', temperature:0.3,
+  features:{cause:true, socratic:true, variant:true, report:true},
+  variantQuota:3, socraticTurns:3
+};
+
+let CFG = JSON.parse(JSON.stringify(CFG_DEFAULT));
+let CFG_META = {cloud:false, updatedAt:0, updatedBy:'', apiKeySet:false, apiKeyMasked:'', msg:'', syncing:false};
+
+function cfgPath(p){
+  return REMOTE_API + p + (p.indexOf('?') >= 0 ? '&' : '?') + 'sharecode=' + SHARE;
+}
+
+function applyCfg(c){
+  if(!c || typeof c !== 'object') return;
+  ['provider','baseUrl','model','temperature','features','variantQuota','socraticTurns'].forEach(function(k){
+    if(c[k] !== undefined && c[k] !== null) CFG[k] = c[k];
+  });
+  CFG.features = Object.assign({cause:true, socratic:true, variant:true, report:true}, CFG.features || {});
+  CFG_META.apiKeySet = !!c.apiKeySet;
+  CFG_META.apiKeyMasked = c.apiKeyMasked || '';
+  CFG_META.updatedAt = c.updatedAt || 0;
+  if(c.updatedBy) CFG_META.updatedBy = c.updatedBy;
+}
+
+function loadCfgLocal(){
+  try{
+    const raw = localStorage.getItem(CFG_LOCAL);
+    if(raw) applyCfg(JSON.parse(raw));
+  }catch(e){}
+}
+
+function loadCfgCloud(){
+  return fetch(cfgPath('/api/config'), {cache:'no-store'})
+    .then(function(r){ if(!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+    .then(function(c){
+      applyCfg(c);
+      CFG_META.cloud = true;
+      CFG_META.msg = '';
+      try{ localStorage.setItem(CFG_LOCAL, JSON.stringify(CFG)); }catch(e){}
+    })
+    .catch(function(e){
+      CFG_META.cloud = false;
+      CFG_META.msg = '读不到云端配置（' + e.message + '），先用本机缓存';
+    });
+}
+
+function saveCfg(patch){
+  Object.keys(patch).forEach(function(k){
+    if(k === 'apiKey') return;      // 密钥不落 localStorage，只发给服务端
+    if(k === 'features'){ CFG.features = Object.assign({}, CFG.features, patch.features); }
+    else { CFG[k] = patch[k]; }
+  });
+  try{ localStorage.setItem(CFG_LOCAL, JSON.stringify(CFG)); }catch(e){}
+
+  CFG_META.syncing = true;
+  if(S.view === 'settings') renderSettings();
+
+  const body = Object.assign({updatedBy:'pc'}, patch);
+  return fetch(cfgPath('/api/config'), {
+    method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body)
+  })
+    .then(function(r){ if(!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+    .then(function(c){
+      applyCfg(c);
+      CFG_META.cloud = true;
+      CFG_META.msg = '已同步到云端，移动端会读到这个配置';
+    })
+    .catch(function(e){
+      CFG_META.cloud = false;
+      CFG_META.msg = '同步失败（' + e.message + '），只存在本机';
+    })
+    .then(function(){
+      CFG_META.syncing = false;
+      updateModePill();
+      if(S.view === 'settings') renderSettings();
+    });
+}
+
+function fmtTime(ts){
+  if(!ts) return '—';
+  const d = new Date(ts);
+  const p = function(n){ return (n<10?'0':'') + n; };
+  return (d.getMonth()+1) + '-' + p(d.getDate()) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes());
+}
+
+function updateModePill(){
+  const el = document.getElementById('modePill');
+  if(!el) return;
+  const mock = CFG.provider === 'mock';
+  el.innerHTML = '<i></i>' + (mock ? 'AI 模拟中' : esc(CFG.model) + ' · 云端配置');
+  el.title = mock
+    ? '本地规则模拟；模型配置可在设置页改成真实模型'
+    : '模型配置来自云端（PC 端写入），本页只是使用方';
+}
+const CAUSES = [
+  {k:'calc',   label:'算错',   desc:'运算过程出错'},
+  {k:'read',   label:'审题错', desc:'漏条件、看错要求'},
+  {k:'concept',label:'概念不清', desc:'知识点没掌握'},
+  {k:'blank',  label:'真不会', desc:'完全没有思路'}
+];
+const SUBJECTS = ['数学','语文','英语','科学'];
+
+const SEED = [
+  {id:'q1', subject:'数学', tag:'分数应用题', q:'小明带了 3.6 元去文具店，先花掉总钱数的 1/3 买了一支笔，剩下的钱刚好买了 2 本同样的本子。每本本子多少钱？', a:'1.2 元。先算剩下的钱：3.6 × (1 - 1/3) = 2.4 元，再除以 2 得 1.2 元。', causeSeed:'read', status:'pending', wrong:2},
+  {id:'q2', subject:'数学', tag:'小数除法', q:'一根绳子长 7.2 米，平均剪成 9 段，每段长多少米？', a:'0.8 米。7.2 ÷ 9 = 0.8。', causeSeed:'calc', status:'pending', wrong:3},
+  {id:'q3', subject:'语文', tag:'词语辨析', q:'选出填入横线最恰当的一项：他做事一向______，从不马虎。', a:'一丝不苟。“一丝不苟”形容做事认真细致，与“从不马虎”呼应。', causeSeed:'concept', status:'pending', wrong:1},
+  {id:'q4', subject:'数学', tag:'单位换算', q:'一个水箱容积是 2.5 立方米，合多少升？', a:'2500 升。1 立方米 = 1000 升，2.5 × 1000 = 2500。', causeSeed:'concept', status:'pending', wrong:2},
+  {id:'q5', subject:'英语', tag:'一般过去时', q:'He ______ (go) to the park yesterday.', a:'went。yesterday 表示过去，go 的过去式是 went。', causeSeed:'concept', status:'pending', wrong:1},
+  {id:'q6', subject:'数学', tag:'相遇问题', q:'甲乙两地相距 360 千米，两车同时从两地相对开出，甲车每小时 50 千米，乙车每小时 40 千米，几小时后相遇？', a:'4 小时。360 ÷ (50 + 40) = 4。', causeSeed:'read', status:'pending', wrong:4},
+  {id:'q7', subject:'语文', tag:'修改病句', q:'修改病句：通过这次活动，使我明白了团结的重要。', a:'删去“通过”或“使”。原句缺主语。', causeSeed:'blank', status:'pending', wrong:2},
+  {id:'q8', subject:'科学', tag:'电路', q:'一个简单电路中，两节干电池串联，电压是多少伏？', a:'3 伏。每节 1.5 伏，串联相加。', causeSeed:'calc', status:'mastered', wrong:1},
+  {id:'q9', subject:'数学', tag:'面积计算', q:'一个长方形花坛长 8 米、宽 5 米，在它四周修一条宽 1 米的小路。小路的面积是多少平方米？', a:'28 平方米。外框 10 × 7 = 70，花坛 40，差 28。', causeSeed:'read', status:'pending', wrong:3},
+  {id:'q10', subject:'英语', tag:'介词', q:'The book is ______ the desk.（在桌子上）', a:'on。表示表面接触用 on。', causeSeed:'concept', status:'mastered', wrong:1}
+];
+
+let S = {
+  items: [],
+  view: 'review',
+  idx: 0,
+  todayIds: [],
+  maskOpen: false,
+  ai: {mode:'idle', item:null, cause:null, conf:0, evidence:'', turns:[], variants:[]},
+  filter: 'all',
+  variantQuota: 3
+};
+
+function load(){
+  try{
+    const raw = localStorage.getItem(LS_KEY);
+    if(raw){ S.items = JSON.parse(raw); return; }
+  }catch(e){}
+  S.items = SEED.map(function(x,i){
+    const it = Object.assign({}, x);
+    it.createdAt = Date.now() - (i+1)*36e5*11;
+    it.attempts = [];
+    it.aiCause = null;
+    it.causeConfirmed = null;
+    return it;
+  });
+  save();
+}
+function save(){ try{ localStorage.setItem(LS_KEY, JSON.stringify(S.items)); }catch(e){} }
+function byId(id){ return S.items.filter(function(x){return x.id===id;})[0]; }
+
+/* ============================================================
+   2. AI 适配层：现在是本地规则模拟，接真实模型时只换这一个对象
+   ------------------------------------------------------------
+   真实实现只需要把这三个函数改成 fetch 调用，返回结构保持一样：
+   diagnose(item)  -> {cause, confidence, evidence}
+   socratic(item,n)-> {question}
+   variant(item)   -> {text}
+   report(items)   -> {text}
+   ============================================================ */
+const AI = (function(){
+  function hash(s){ let h=0; for(let i=0;i<s.length;i++){ h=(h*31+s.charCodeAt(i))|0; } return Math.abs(h); }
+
+  function diagnose(item){
+    const cause = item.causeSeed || 'concept';
+    const h = hash(item.id + cause);
+    const conf = 0.62 + (h % 28) / 100;
+    const ev = {
+      read: '题干里有「' + (item.tag === '相遇问题' ? '同时、相对开出' : '剩下') + '」这类限定词，而作答里直接用了总数，判断为漏读条件。',
+      calc: '解题思路和列式是对的，错在最后一步的计算，属于运算失误。',
+      concept: '「' + item.tag + '」这个知识点本身没掌握，这次是照搬了别的公式。',
+      blank: '作答几乎是空白，说明没有找到切入点，不是粗心。'
+    };
+    return {cause:cause, confidence:conf, evidence:ev[cause] || ev.concept};
+  }
+
+  const SOCRATIC = {
+    read:  ['先把题目读两遍，圈出里面所有表示"数量关系"的词。你圈了哪几个？',
+            '题目最后问的是哪一个量？和你刚才算的是同一个吗？',
+            '如果条件是"用掉一半"而不是"用掉 1/3"，你的第一步会变吗？'],
+    calc:  ['第一步你算的是什么？把它单独写出来算一遍。',
+            '结果和题目要求的单位一致吗？',
+            '如果数字换成 7.2 和 8，你会怎么算？'],
+    concept:['这个知识点，你能用自己的话说一遍它管的是什么情况吗？',
+            '题目里哪个词提示你该用这个知识点？',
+            '如果换一道同样考这个知识点的题，你会先看什么？'],
+    blank: ['这题你看完之后，第一反应是想求什么？',
+            '题目给了哪些已知条件？把它们列出来。',
+            '有没有哪个条件你觉得多余？为什么？']
+  };
+  function socratic(item, n){
+    const k = item.causeSeed || 'concept';
+    const arr = SOCRATIC[k] || SOCRATIC.concept;
+    return {question: arr[Math.min(n, arr.length-1)]};
+  }
+
+  function variant(item){
+    const map = {
+      '分数应用题':'同类题：小红带了 4.8 元，先花掉总钱数的 1/4，剩下的钱刚好买 3 本同样的本子。每本多少钱？',
+      '小数除法':'同类题：一根绳子长 9.6 米，平均剪成 8 段，每段长多少米？',
+      '单位换算':'同类题：一个油箱容积是 0.8 立方米，合多少升？',
+      '相遇问题':'同类题：两地相距 480 千米，两车同时相对开出，速度分别是 60 和 60 千米/时，几小时相遇？',
+      '面积计算':'同类题：长方形长 10 米、宽 6 米，四周修 2 米宽的小路，小路面积是多少？',
+      '一般过去时':'同类题：She ______ (buy) a new book last Sunday.',
+      '介词':'同类题：The cat is ______ the box.（在盒子里）',
+      '词语辨析':'同类题：他说话一向______，从不夸大。（A. 实事求是 B. 一丝不苟）',
+      '修改病句':'同类题：修改病句：为了防止事故不再发生，我们要遵守规则。',
+      '电路':'同类题：三节干电池串联，电压是多少伏？'
+    };
+    return {text: map[item.tag] || ('同类题：换一组数字，考同一个知识点「' + item.tag + '」。')};
+  }
+
+  function report(items){
+    const total = items.length;
+    const bySub = {}; const byCause = {};
+    items.forEach(function(i){
+      bySub[i.subject] = (bySub[i.subject]||0)+1;
+      if(i.causeConfirmed){ byCause[i.causeConfirmed] = (byCause[i.causeConfirmed]||0)+1; }
+    });
+    const topSub = Object.keys(bySub).sort(function(a,b){return bySub[b]-bySub[a];})[0] || '数学';
+    const cKey = Object.keys(byCause).sort(function(a,b){return byCause[b]-byCause[a];})[0];
+    const cLabel = (CAUSES.filter(function(c){return c.k===cKey;})[0]||{label:'审题错'}).label;
+    const cNum = cKey ? byCause[cKey] : 0;
+    const line = [];
+    line.push('这周你一共记了 ' + total + ' 道错题，其中 ' + topSub + ' 占 ' + (bySub[topSub]||0) + ' 道，是最需要照看的一科。');
+    if(cKey){
+      line.push('更值得注意的不是"错了多少"，而是"错在哪"：有 ' + cNum + ' 道集中在「' + cLabel + '」。' + (cLabel==='审题错' ? '这不是知识漏洞，是读题习惯的问题——把题干里的条件圈出来再动笔，一周就能看到变化。' : cLabel==='算错' ? '这说明思路是通的，丢分在最后的运算。建议每天做 5 分钟纯计算，比多做十道应用题有用。' : '这类问题需要回到课本例题，把定义重新过一遍，再做两道最基础的题。'));
+    } else {
+      line.push('还有几道题没有标注错因。标一下，下一份报告才能真正指出问题在哪。');
+    }
+    line.push('下周建议：' + topSub + '每天 10 分钟专项，先把「' + (cLabel || '审题') + '」这一类盯住，其他科目维持每天 5 道的复习节奏就够。');
+    return {text: line};
+  }
+
+  return {diagnose:diagnose, socratic:socratic, variant:variant, report:report};
+})();
+
+/* ============================================================
+   3. 视图渲染
+   ============================================================ */
+const $ = function(s){ return document.querySelector(s); };
+const stage = $('#stage');
+const aiBody = $('#aiBody');
+
+function pendingItems(){ return S.items.filter(function(i){ return i.status !== 'mastered'; }); }
+
+function refreshCounts(){
+  const p = pendingItems();
+  $('#c-today').textContent = Math.min(5, p.length);
+  $('#c-lib').textContent = S.items.length;
+  $('#c-all').textContent = S.items.length;
+  $('#c-ok').textContent = S.items.filter(function(i){return i.status==='mastered';}).length;
+  $('#c-done').textContent = S.todayIds.filter(function(id){ const it=byId(id); return it && it.attempts && it.attempts.length; }).length;
+}
+
+function startSession(){
+  const p = pendingItems().slice(0, 5);
+  S.todayIds = p.map(function(i){ return i.id; });
+  S.idx = 0;
+  refreshCounts();
+}
+
+function render(){
+  refreshCounts();
+  const titles = {
+    review:['今日复习','按遗忘曲线排的 5 道，做不完也没关系'],
+    lib:['错题库','共 ' + S.items.length + ' 道，按录入时间倒序'],
+    report:['诊断报告','不是数字罗列，是这一周到底哪里出了问题'],
+    settings:['AI 与设置','当前为本地模拟，接口已按真实模型预留']
+  };
+  $('#page-title').textContent = titles[S.view][0];
+  $('#page-sub').textContent = titles[S.view][1];
+  Array.prototype.forEach.call(document.querySelectorAll('.nav-btn'), function(b){
+    b.classList.toggle('on', b.dataset.view === S.view);
+  });
+  if(S.view === 'review') renderReview();
+  if(S.view === 'lib') renderLib();
+  if(S.view === 'report') renderReport();
+  if(S.view === 'settings') renderSettings();
+  renderAI();
+}
+
+function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;'); }
+
+function renderReview(){
+  const total = S.todayIds.length;
+  if(!total){ stage.innerHTML = '<div class="empty">今天没有到期该复习的题。去错题库挑一道练练？</div>'; return; }
+  if(S.idx >= total){ renderFinish(); return; }
+
+  const it = byId(S.todayIds[S.idx]);
+  if(!it){ S.idx++; renderReview(); return; }
+
+  const pips = S.todayIds.map(function(_,i){
+    return '<span class="pip ' + (i < S.idx ? 'done' : (i === S.idx ? 'now' : '')) + '"></span>';
+  }).join('');
+
+  const locked = S.ai.item && S.ai.item.id === it.id && S.ai.mode !== 'idle';
+  const lastT = (it.attempts && it.attempts.length) ? it.attempts[it.attempts.length-1].t : null;
+  const daysAgo = lastT ? Math.max(0, Math.round((Date.now()-lastT)/864e5)) : null;
+
+  let actionHtml;
+  if(locked && (S.ai.mode === 'diagnose' || S.ai.mode === 'cause-only')){
+    actionHtml = '<div class="locked">' + (S.ai.mode === 'diagnose'
+      ? '先看右边：AI 猜了一个错因，你确认或改掉，才能继续'
+      : '先在右边选一个错因，选完才能继续') + '</div>';
+  } else if(locked && S.ai.mode === 'socratic'){
+    actionHtml = '<div class="judge one"><button class="btn btn-line" id="skipTalk">先不讲了，下一道</button></div>';
+  } else if(locked){
+    actionHtml = '<div class="judge one"><button class="btn btn-right" id="nextBtn2">下一道</button></div>';
+  } else {
+    actionHtml = '<div class="judge">' +
+        '<button class="btn btn-right" id="btnRight">对了</button>' +
+        '<button class="btn btn-wrong" id="btnWrong">又错了</button>' +
+      '</div>' +
+      '<div class="history"><span>这道题错过 <b>' + (it.wrong||0) + '</b> 次</span>' +
+        '<span>连续答对 <b>' + (it.streak||0) + '</b> 次</span>' +
+        '<span>' + (daysAgo === null ? '还没复习过' : (daysAgo === 0 ? '今天复习过' : daysAgo + ' 天前复习过')) + '</span></div>';
+  }
+
+  stage.innerHTML =
+    '<div class="review-wrap">' +
+    '<div class="stepbar"><div class="pips">' + pips + '</div><span class="lab">第 ' + (S.idx+1) + ' / ' + total + ' 道</span></div>' +
+    '<div class="paper"><span class="paper-tag">' + esc(it.subject) + ' · ' + esc(it.tag) + '</span>' +
+      '<div class="q">' + esc(it.q) + '</div>' +
+      '<div class="answer-wrap">' +
+        '<div class="answer-label">参考答案</div>' +
+        '<div class="answer' + (S.maskOpen ? '' : ' masked') + '" id="answer">' + esc(it.a) + '</div>' +
+        '<div class="mask' + (S.maskOpen ? ' hide' : '') + '" id="mask"><span>答案已遮住 · 先自己重做一遍，再点开</span></div>' +
+      '</div>' +
+    '</div>' +
+    actionHtml +
+    '<div class="review-foot">' +
+      '<span>今天还剩 ' + Math.max(0, total - S.idx - 1) + ' 道 · 预计 ' + Math.max(1, total - S.idx - 1) + ' 分钟</span>' +
+      '<span class="keys"><span><span class="kbd">空格</span> 揭开答案</span><span><span class="kbd">1</span> 对了</span><span><span class="kbd">2</span> 又错了</span></span>' +
+    '</div>' +
+    '</div>';
+
+  $('#mask').onclick = function(){ S.maskOpen = true; renderReview(); };
+  if($('#nextBtn2')) $('#nextBtn2').onclick = nextItem;
+  if($('#skipTalk')) $('#skipTalk').onclick = nextItem;
+  if($('#btnRight')) $('#btnRight').onclick = function(){ judge(true); };
+  if($('#btnWrong')) $('#btnWrong').onclick = function(){ judge(false); };
+}
+
+function judge(right){
+  const it = byId(S.todayIds[S.idx]);
+  if(!it) return;
+  it.attempts = it.attempts || [];
+  it.attempts.push({t:Date.now(), ok:right});
+  if(right){
+    const streak = (it.streak || 0) + 1;
+    it.streak = streak;
+    if(streak >= 2){ it.status = 'mastered'; }
+    save();
+    S.ai.item = it;
+    S.ai.turns = [];
+    if(!CFG.features.socratic){          // 讲题能力被关掉，就直接收尾
+      S.ai.mode = 'plain-done';
+      render();
+      return;
+    }
+    S.ai.mode = 'socratic';
+    render();
+    askSocratic(it);
+  } else {
+    it.streak = 0;
+    it.wrong = (it.wrong||0) + 1;
+    save();
+    S.ai.item = it;
+    S.ai.confirmed = null;
+    if(!CFG.features.cause){             // 归因能力关掉 → 纯四选一，没有 AI 猜测
+      S.ai.mode = 'cause-only';
+      S.ai.cause = null;
+      S.ai.conf = 0;
+      S.ai.evidence = '';
+      render();
+      return;
+    }
+    const d = AI.diagnose(it);
+    S.ai.mode = 'diagnose';
+    S.ai.cause = d.cause;
+    S.ai.conf = d.confidence;
+    S.ai.evidence = d.evidence;
+    render();
+  }
+}
+
+function nextItem(){
+  S.idx++;
+  S.maskOpen = false;
+  S.ai.mode = 'idle';
+  S.ai.item = null;
+  S.ai.turns = [];
+  render();
+}
+
+function confirmCause(causeKey){
+  const it = S.ai.item;
+  if(!it || !causeKey) return;
+  it.causeConfirmed = causeKey;
+  it.aiCause = S.ai.mode === 'diagnose' ? S.ai.cause : null;
+  save();
+  if(!CFG.features.variant){          // 变式题被关掉，不再出题
+    S.ai.mode = 'plain-done';
+    S.ai.variants = [];
+    render();
+    return;
+  }
+  const v = AI.variant(it);
+  S.ai.mode = 'variant';
+  S.ai.variants = [v.text];
+  render();
+}
+
+function askSocratic(it){
+  const n = S.ai.turns.filter(function(t){ return t.role==='ai'; }).length;
+  if(n >= 3){ S.ai.mode = 'socratic-done'; renderAI(); return; }
+  const r = AI.socratic(it, n);
+  S.ai.turns.push({role:'ai', text:r.question});
+  renderAI();
+}
+
+function renderFinish(){
+  const done = S.todayIds.filter(function(id){ const it=byId(id); return it && it.attempts && it.attempts.length; }).length;
+  const wrongs = S.items.filter(function(i){ return i.causeConfirmed; }).length;
+  stage.innerHTML =
+    '<div class="finish">' +
+      '<div class="big">' + done + ' / ' + S.todayIds.length + '</div>' +
+      '<div class="t">今天该复习的都过完了，剩下的交给明天</div>' +
+      '<div class="mini-trend"><span><i style="height:38%"></i></span><span><i style="height:64%"></i></span><span><i style="height:46%"></i></span><span><i style="height:78%"></i></span><span><i style="height:58%"></i></span><span><i style="height:86%"></i></span><span><i style="height:100%"></i></span></div>' +
+      '<div class="note">近 7 天完成率</div>' +
+      '<div class="card" style="margin-top:22px;text-align:left">' +
+        '<div class="card-t">要不要再练一道同类的？</div>' +
+        '<div class="card-s">今天的错因已经记下 ' + wrongs + ' 条。AI 可以出一道同类题，最多 3 道。</div>' +
+        '<button class="btn btn-line btn-sm" id="againBtn">出一道同类题</button>' +
+      '</div>' +
+    '</div>';
+  const b = $('#againBtn');
+  if(b) b.onclick = function(){
+    const target = S.items.filter(function(i){return i.causeConfirmed && i.status!=='mastered';})[0] || S.items[0];
+    const v = AI.variant(target);
+    S.ai.mode = 'variant';
+    S.ai.item = target;
+    S.ai.variants = [v.text];
+    renderAI();
+  };
+}
+
+function renderLib(){
+  const subs = ['all'].concat(SUBJECTS);
+  stage.innerHTML =
+    '<div class="filters" id="filters">' + subs.map(function(s){
+      return '<button class="f' + (S.filter===s?' on':'') + '" data-f="' + s + '">' + (s==='all'?'全部':s) + '</button>';
+    }).join('') + '</div>' +
+    '<div class="list" id="list"></div>';
+
+  $('#filters').onclick = function(e){
+    const b = e.target.closest('.f'); if(!b) return;
+    S.filter = b.dataset.f; renderLib();
+  };
+
+  const rows = S.items.filter(function(i){ return S.filter==='all' || i.subject===S.filter; });
+  $('#list').innerHTML = rows.map(function(i){
+    const c = CAUSES.filter(function(x){return x.k===i.causeConfirmed;})[0];
+    return '<div class="row">' +
+      '<div class="row-main">' +
+        '<div class="row-q">' + esc(i.q) + '</div>' +
+        '<div class="row-meta">' +
+          '<span class="chip sub">' + esc(i.subject) + '</span>' +
+          '<span class="chip">' + esc(i.tag) + '</span>' +
+          (c ? '<span class="chip cause">' + esc(c.label) + (i.aiCause ? ' · AI 判' : '') + '</span>' : '<span class="chip">未标错因</span>') +
+          (i.status==='mastered' ? '<span class="chip ok">已掌握</span>' : '<span class="chip">待攻克 · 错 ' + (i.wrong||1) + ' 次</span>') +
+        '</div>' +
+      '</div>' +
+    '</div>';
+  }).join('') || '<div class="empty">这一科还没有错题</div>';
+}
+
+function renderReport(){
+  if(!CFG.features.report){
+    stage.innerHTML =
+      '<div class="card"><div class="card-t">周诊断报告已关闭</div>' +
+      '<div class="card-s">这是「AI 与设置」里的开关，关掉后两端都不显示</div>' +
+      '<div class="note">错因还在照常记录，随时可以打开。打开后这份报告会用已记的错因重算，不会丢数据。</div></div>';
+    return;
+  }
+  const r = AI.report(S.items);
+  const byCause = {};
+  S.items.forEach(function(i){ if(i.causeConfirmed){ byCause[i.causeConfirmed]=(byCause[i.causeConfirmed]||0)+1; } });
+  const maxC = Math.max.apply(null, [1].concat(CAUSES.map(function(c){return byCause[c.k]||0;})));
+  const bars = CAUSES.map(function(c){
+    const n = byCause[c.k]||0;
+    return '<div style="display:flex;align-items:center;gap:10px;margin-bottom:8px">' +
+      '<span style="width:56px;font-size:12px;color:#5d5a53">' + c.label + '</span>' +
+      '<span style="flex:1;height:8px;background:#efece4;border-radius:99px;overflow:hidden"><i style="display:block;height:100%;width:' + (n/maxC*100) + '%;background:#b4622f"></i></span>' +
+      '<span style="font-size:11.5px;color:#8f8b82;width:26px;text-align:right">' + n + '</span>' +
+    '</div>';
+  }).join('');
+
+  stage.innerHTML =
+    '<div class="stat-grid">' +
+      '<div class="stat"><div class="n">' + S.items.length + '</div><div class="l">错题总数</div></div>' +
+      '<div class="stat"><div class="n">' + S.items.filter(function(i){return i.causeConfirmed;}).length + '</div><div class="l">已标错因 · AI 预填</div></div>' +
+      '<div class="stat"><div class="n">' + S.items.filter(function(i){return i.status==='mastered';}).length + '</div><div class="l">已掌握</div></div>' +
+      '<div class="stat"><div class="n">6</div><div class="l">连续天数</div></div>' +
+    '</div>' +
+    '<div class="report">' +
+      '<h3>这一周，问题出在哪</h3>' +
+      r.text.map(function(t){ return '<p>' + t.replace(/「([^」]+)」/g, '<span class="hl">「$1」</span>') + '</p>'; }).join('') +
+      '<div style="margin-top:18px"><div class="card-t" style="margin-bottom:10px">错因分布</div>' + bars + '</div>' +
+      '<div class="note" style="margin-top:14px">这段文字由 AI 根据你的错因标注生成，不是模板填空。它可能判断偏了，你更清楚实际情况。</div>' +
+    '</div>';
+}
+
+function renderSettings(){
+  const feat = CFG.features;
+  const row = function(k, label, desc){
+    return '<div class="toggle"><span>' + label + '<em>' + desc + '</em></span>' +
+      '<span class="sw' + (feat[k] ? ' on' : '') + '" data-sw="' + k + '"></span></div>';
+  };
+  const state = CFG_META.cloud ? '<span class="tag ok">云端已连接</span>' : '<span class="tag bad">云端未连接</span>';
+  const who = CFG_META.updatedBy === 'pc' ? '这台电脑' : (CFG_META.updatedBy || '—');
+
+  stage.innerHTML =
+    '<div class="card">' +
+      '<div class="card-t">AI 配置 · 唯一写入口</div>' +
+      '<div class="card-s">配置存在云端，孩子端与手机端读同一份，不需要在别处再设一次</div>' +
+      '<div class="kv"><span>同步状态</span><b>' + state + (CFG_META.cloud ? (CFG_META.updatedAt ? '更新于 ' + fmtTime(CFG_META.updatedAt) : '默认配置，尚未改过') : esc(CFG_META.msg || '')) + '</b></div>' +
+      '<div class="kv"><span>最后修改</span><b>' + esc(who) + '</b></div>' +
+      '<div class="kv"><span>当前模型</span><b>' + esc(CFG.model) + ' · ' + esc(CFG.provider) + '</b></div>' +
+      '<div class="kv"><span>密钥</span><b>' + (CFG_META.apiKeySet ? '已设置 · ' + esc(CFG_META.apiKeyMasked) : '未设置（当前为本地模拟）') + '</b></div>' +
+    '</div>' +
+    '<div class="card">' +
+      '<div class="card-t">模型与密钥</div>' +
+      '<div class="card-s">密钥只写不读：保存后服务端只回打码值，任何页面都拿不到明文</div>' +
+      '<label class="field"><span>模型名（留空 = 本地模拟）</span><input id="cfgModel" value="' + esc(CFG.provider === 'mock' ? '' : CFG.model) + '" placeholder="deepseek-chat / qwen-max"></label>' +
+      '<label class="field"><span>接口地址</span><input id="cfgBase" value="' + esc(CFG.baseUrl) + '" placeholder="https://api.deepseek.com/v1"></label>' +
+      '<label class="field"><span>API Key</span><input id="cfgKey" type="password" placeholder="' + (CFG_META.apiKeySet ? '已保存 ' + esc(CFG_META.apiKeyMasked) + '，留空不改' : 'sk-…') + '"></label>' +
+      '<div class="row-btns">' +
+        '<button class="btn btn-right btn-sm" id="saveCfg">' + (CFG_META.syncing ? '同步中…' : '保存并同步到云端') + '</button>' +
+        '<button class="btn btn-line btn-sm" id="clearKey">清除密钥</button>' +
+      '</div>' +
+      '<div class="note" style="margin-top:10px">' + esc(CFG_META.msg || '换模型只改这里。移动端没有设置页，它只读这份配置。') + '</div>' +
+    '</div>' +
+    '<div class="card">' +
+      '<div class="card-t">能力开关</div>' +
+      '<div class="card-s">关掉的能力两端同时消失——移动端不会另有一套开关</div>' +
+      row('cause','错因归因','AI 先猜，你确认') +
+      row('socratic','追问式讲题','只提问，不给答案') +
+      row('variant','同类变式题','每天最多 3 道') +
+      row('report','周诊断报告','自然语言，不是数字罗列') +
+    '</div>' +
+    '<div class="card">' +
+      '<div class="card-t">接真实模型要改什么</div>' +
+      '<div class="card-s">界面不动，只换适配层；真实调用走服务端，密钥不下发到浏览器</div>' +
+      '<pre>POST /api/ai/diagnose\n{ itemId, imageRef, answer }\n→ { cause, confidence, evidence }</pre>' +
+      '<div class="note" style="margin-top:10px">约定：AI 写入的字段带 <code>source:"ai"</code> 与 <code>confirmed</code>，用户否决后以用户为准。</div>' +
+    '</div>' +
+    '<div class="card">' +
+      '<div class="card-t">原型数据</div>' +
+      '<div class="card-s">题目仍在本地浏览器，重置可回到 10 道种子题；AI 配置不受影响</div>' +
+      '<button class="btn btn-ghost btn-sm" id="resetBtn">重置演示题目</button>' +
+    '</div>';
+
+  $('#saveCfg').onclick = function(){
+    const model = $('#cfgModel').value.trim();
+    const patch = {
+      provider: model ? 'openai-compatible' : 'mock',
+      model: model || '本地规则模拟',
+      baseUrl: model ? $('#cfgBase').value.trim() : ''
+    };
+    const key = $('#cfgKey').value.trim();
+    if(key) patch.apiKey = key;
+    saveCfg(patch);
+  };
+  $('#clearKey').onclick = function(){ saveCfg({apiKey:''}); };
+  $('#resetBtn').onclick = function(){
+    localStorage.removeItem(LS_KEY); location.reload();
+  };
+  Array.prototype.forEach.call(document.querySelectorAll('.sw'), function(sw){
+    sw.onclick = function(){
+      const k = sw.dataset.sw;
+      sw.classList.toggle('on');
+      const f = {}; f[k] = sw.classList.contains('on');
+      saveCfg({features:f});
+    };
+  });
+}
+
+/* ============================================================
+   4. AI 面板：四种状态
+   ============================================================ */
+function renderAI(){
+  if(S.ai.mode === 'idle' || !S.ai.item){
+    const idle = {
+      review: ['今天先做什么', '先把到期的 5 道过一遍，别贪多。做错的我会先猜一下错因，你只需要说"对"或"不对"。'],
+      lib: ['错题库看什么', '看两件事：哪些题反复错、哪些题至今没标错因。没标错因的，周报就看不到你的真实问题。'],
+      report: ['这份报告怎么来的', '它不是模板：每句话都来自你标过的错因。标得越多，它越准；标错了，它就会说错话。'],
+      settings: ['这里在调什么', '四个能力可以单独开关。建议先只开"错因归因"，用一周再加别的。']
+    }[S.view] || ['今天先做什么', '先把到期的 5 道过一遍，别贪多。'];
+    aiBody.innerHTML =
+      '<div class="ai-say"><div class="who"><b>AI</b> ' + idle[0] + '</div>' + idle[1] + '</div>' +
+      '<div class="card" style="margin-top:14px">' +
+        '<div class="card-t">设计上的三条线</div>' +
+        '<div class="card-s" style="margin-bottom:10px">这个原型刻意守住的边界</div>' +
+        '<div class="note">1. AI 只给建议，不替你下结论<br>2. 追问讲题只提问，不给答案<br>3. 变式题最多 3 道，不刷题</div>' +
+      '</div>';
+    return;
+  }
+
+  if(S.ai.mode === 'diagnose'){
+    const cName = (CAUSES.filter(function(c){return c.k===S.ai.cause;})[0]||{}).label;
+    const pct = Math.round(S.ai.conf*100);
+    aiBody.innerHTML =
+      '<div class="ai-say">' +
+        '<div class="who"><b>AI</b> 我猜这题错在 —「' + cName + '」</div>' +
+        esc(S.ai.evidence) +
+        '<div class="fact"><span class="conf"><i></i>把握 ' + pct + '%</span><span>依据：题干与你的作答</span></div>' +
+      '</div>' +
+      '<div style="margin-top:16px;font-size:12px;color:#8f8b82">不对的话，直接改：</div>' +
+      '<div class="cause-grid" id="causeGrid">' + CAUSES.map(function(c){
+        return '<button class="cause' + (c.k===S.ai.cause?' on':'') + '" data-k="' + c.k + '"><span class="k">' + c.label + '</span><span class="d">' + c.desc + '</span></button>';
+      }).join('') + '</div>' +
+      '<button class="btn btn-right btn-sm" id="causeOk" style="width:100%;margin-top:14px">就按这个记下</button>' +
+      '<div class="note" style="margin-top:10px">记下之后会写入这条错题的错因，周报里就能看出你总栽在哪。</div>';
+
+    $('#causeGrid').onclick = function(e){
+      const b = e.target.closest('.cause'); if(!b) return;
+      S.ai.cause = b.dataset.k;
+      Array.prototype.forEach.call(document.querySelectorAll('.cause'), function(x){ x.classList.toggle('on', x.dataset.k===S.ai.cause); });
+    };
+    $('#causeOk').onclick = function(){ confirmCause(S.ai.cause); };
+    return;
+  }
+
+  if(S.ai.mode === 'cause-only'){
+    aiBody.innerHTML =
+      '<div class="ai-say"><div class="who"><b>AI</b> 归因能力关着</div>你在设置里关掉了错因归因，所以我不猜。这题错在哪，你自己选一个——你比我更清楚。</div>' +
+      '<div style="margin-top:16px;font-size:12px;color:#8f8b82">这题错在哪：</div>' +
+      '<div class="cause-grid" id="causeGrid">' + CAUSES.map(function(c){
+        return '<button class="cause" data-k="' + c.k + '"><span class="k">' + c.label + '</span><span class="d">' + c.desc + '</span></button>';
+      }).join('') + '</div>' +
+      '<button class="btn btn-right btn-sm" id="causeOk" style="width:100%;margin-top:14px;opacity:.5" disabled>就按这个记下</button>' +
+      '<div class="note" style="margin-top:10px">不选也行，但周报会少一条依据。</div>';
+
+    $('#causeGrid').onclick = function(e){
+      const b = e.target.closest('.cause'); if(!b) return;
+      S.ai.cause = b.dataset.k;
+      Array.prototype.forEach.call(document.querySelectorAll('.cause'), function(x){ x.classList.toggle('on', x.dataset.k===S.ai.cause); });
+      const ok = $('#causeOk'); ok.disabled = false; ok.style.opacity = 1;
+    };
+    $('#causeOk').onclick = function(){ confirmCause(S.ai.cause); };
+    return;
+  }
+
+  if(S.ai.mode === 'plain-done'){
+    aiBody.innerHTML =
+      '<div class="ai-say"><div class="who"><b>AI</b> 记下了</div>这道题的处理已经记录。' +
+        (!CFG.features.socratic ? '追问讲题在设置里关着，所以这次没让你讲一遍。' : '') + '</div>' +
+      '<button class="btn btn-right btn-sm" id="nextBtn" style="width:100%;margin-top:14px">下一道</button>';
+    $('#nextBtn').onclick = function(){ S.idx++; S.maskOpen = false; S.ai.mode='idle'; S.ai.item=null; render(); };
+    return;
+  }
+
+  if(S.ai.mode === 'socratic'){
+    const bubbles = S.ai.turns.map(function(t){
+      return '<div class="bubble ' + (t.role==='ai'?'ai':'me') + '"><span class="n">' + (t.role==='ai'?'AI 追问':'你的回答') + '</span>' + esc(t.text) + '</div>';
+    }).join('');
+    aiBody.innerHTML =
+      '<div class="note" style="margin-bottom:12px">讲一遍比做十道有用。我只提问，不给答案——答案你自己早就有了。</div>' +
+      '<div class="chat">' + bubbles + '</div>' +
+      '<div class="reply"><input id="replyInput" placeholder="说说你的想法…"><button class="btn btn-right btn-sm" id="sendBtn">发送</button></div>' +
+      '<div class="note" style="margin-top:12px">已经问到第 ' + S.ai.turns.filter(function(t){return t.role==='ai';}).length + ' / 3 个问题。</div>';
+
+    const send = function(){
+      const v = ($('#replyInput').value || '').trim();
+      if(!v) return;
+      S.ai.turns.push({role:'me', text:v});
+      askSocratic(S.ai.item);
+    };
+    $('#sendBtn').onclick = send;
+    $('#replyInput').onkeydown = function(e){ if(e.key==='Enter') send(); };
+    return;
+  }
+
+  if(S.ai.mode === 'socratic-done'){
+    aiBody.innerHTML =
+      '<div class="ai-say"><div class="who"><b>AI</b> 讲得挺清楚</div>能把这三问都答上来，说明这条路你是通的。这道题明天会再出现一次，确认你是真的会了。</div>' +
+      '<button class="btn btn-right btn-sm" id="nextBtn" style="width:100%;margin-top:14px">下一道</button>';
+    $('#nextBtn').onclick = function(){ S.idx++; S.maskOpen = false; S.ai.mode='idle'; S.ai.item=null; render(); };
+    return;
+  }
+
+  if(S.ai.mode === 'variant'){
+    const it = S.ai.item;
+    aiBody.innerHTML =
+      '<div class="ai-say"><div class="who"><b>AI</b> 出一道同类的</div>' + esc(S.ai.variants[0]) +
+        '<div class="fact"><span class="conf"><i></i>考点：' + esc(it.tag) + '</span><span>难度：与错题相当</span></div>' +
+      '</div>' +
+      '<div class="note" style="margin-top:12px">AI 出的题可能不合适。不合适就别做——题目不对，做了反而有害。</div>' +
+      '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px">' +
+        '<button class="btn btn-right btn-sm" id="takeBtn">收下这道</button>' +
+        '<button class="btn btn-ghost btn-sm" id="skipBtn">不太合适</button>' +
+      '</div>' +
+      '<div class="note" style="margin-top:10px">今天还剩 ' + S.variantQuota + ' 道额度。</div>';
+
+    $('#takeBtn').onclick = function(){
+      S.variantQuota = Math.max(0, S.variantQuota - 1);
+      const v = S.items.filter(function(x){ return x.id === ('v_' + Date.now()); })[0];
+      const nid = 'v_' + Date.now();
+      S.items.unshift({
+        id:nid, subject:it.subject, tag:it.tag + '（变式）',
+        q:S.ai.variants[0].replace(/^同类题：/, ''), a:'（AI 生成题，答案待补）',
+        causeSeed:it.causeSeed, status:'pending', wrong:0, attempts:[], createdAt:Date.now(),
+        aiCause:null, causeConfirmed:null
+      });
+      save();
+      aiBody.innerHTML = '<div class="ai-say"><div class="who"><b>AI</b> 已加入错题库</div>放进待复习队列了，明天到期。今天不要再加题——3 道是上限。</div>' +
+        '<button class="btn btn-right btn-sm" id="goLib" style="width:100%;margin-top:14px">去看看</button>';
+      $('#goLib').onclick = function(){ S.view='lib'; S.ai.mode='idle'; S.ai.item=null; render(); };
+      refreshCounts();
+    };
+    $('#skipBtn').onclick = function(){
+      aiBody.innerHTML = '<div class="ai-say"><div class="who"><b>AI</b> 好，这道跳过</div>你比我更清楚这题合不合适。今天的额度不扣。</div>' +
+        '<button class="btn btn-ghost btn-sm" id="backBtn" style="width:100%;margin-top:14px">回到复习</button>';
+      $('#backBtn').onclick = function(){ S.ai.mode='idle'; S.ai.item=null; renderAI(); };
+    };
+    return;
+  }
+}
+
+/* ============================================================
+   5. 启动
+   ============================================================ */
+$('#nav').onclick = function(e){
+  const b = e.target.closest('.nav-btn'); if(!b) return;
+  const v = b.dataset.view;
+  if(v !== S.view){
+    S.ai.mode = 'idle';
+    S.ai.item = null;
+    S.ai.turns = [];
+  }
+  S.view = v;
+  if(S.view === 'review' && !S.todayIds.length) startSession();
+  render();
+};
+
+load();
+loadCfgLocal();
+startSession();
+render();
+updateModePill();
+
+// 云端配置是唯一的真相来源：读到了就覆盖本机缓存
+loadCfgCloud().then(function(){
+  updateModePill();
+  if(S.view === 'settings') renderSettings();
+  if(S.view === 'report') renderReport();
+});
+
+document.addEventListener('keydown', function(e){
+  if(S.view !== 'review') return;
+  if(e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
+  if(e.key === ' ' || e.key === 'Spacebar'){ e.preventDefault(); if(!S.maskOpen){ S.maskOpen = true; renderReview(); } return; }
+  if(e.key === '1' && $('#btnRight')){ e.preventDefault(); judge(true); return; }
+  if(e.key === '2' && $('#btnWrong')){ e.preventDefault(); judge(false); }
+});
+</script>
+</body>
+</html>

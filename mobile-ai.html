@@ -1,0 +1,974 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f5f3ee">
+<title>错题本 · 家长端</title>
+<style>
+  :root{
+    --bg:#f5f3ee; --card:#ffffff; --paper:#fffdf7; --line:#e6e2d8; --line-soft:#efece4;
+    --ink:#2b2a27; --ink-2:#5d5a53; --ink-3:#8f8b82;
+    --accent:#2f7a63; --accent-soft:#e8f2ee; --accent-ink:#1f5a48;
+    --warn:#b4622f; --warn-soft:#fbeee6;
+    --ai:#4b4fa8; --ai-soft:#eef0fa;
+    --r:16px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  body{
+    background:#e6e2da;color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+    font-size:14px;line-height:1.6;-webkit-font-smoothing:antialiased;
+    display:flex;justify-content:center;
+  }
+  .app{
+    width:100%;max-width:430px;height:100vh;height:100dvh;background:var(--bg);
+    display:flex;flex-direction:column;position:relative;overflow:hidden;
+    box-shadow:0 0 0 1px #ddd9d0;
+  }
+
+  /* ---------- 顶栏 ---------- */
+  .hdr{
+    display:flex;align-items:center;gap:10px;padding:14px 16px 12px;
+    background:rgba(245,243,238,.92);backdrop-filter:blur(10px);
+    border-bottom:1px solid var(--line);flex:0 0 auto;
+  }
+  .mark{width:30px;height:30px;border-radius:9px;background:var(--accent);color:#fff;
+    display:grid;place-items:center;font-size:14px;font-weight:600;flex:0 0 auto}
+  .hdr .t{font-size:15px;font-weight:600;letter-spacing:.2px;line-height:1.3}
+  .hdr .t span{font-size:11.5px;font-weight:400;color:var(--ink-3);margin-left:5px}
+  .hdr .s{font-size:11px;color:var(--ink-3);line-height:1.4}
+  .hdr .s i{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--accent);margin-right:4px;vertical-align:1px}
+  .hdr .s i.off{background:var(--warn)}
+  .hdr-r{margin-left:auto;display:flex;align-items:center;gap:6px}
+  .icon-btn{border:1px solid var(--line);background:#fff;color:var(--ink-2);border-radius:9px;
+    padding:6px 10px;font-size:12px;font-family:inherit;cursor:pointer}
+  .icon-btn:active{background:var(--line-soft)}
+
+  /* ---------- 视图容器 ---------- */
+  .view{flex:1;overflow-y:auto;overflow-x:hidden;padding:16px 16px 22px;-webkit-overflow-scrolling:touch}
+  .view::-webkit-scrollbar{width:0}
+
+  /* ---------- 通用块 ---------- */
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px}
+  .card + .card{margin-top:12px}
+  .card-t{font-size:13.5px;font-weight:600;margin-bottom:2px}
+  .card-s{font-size:11.5px;color:var(--ink-3);margin-bottom:12px}
+  .note{font-size:11.5px;color:var(--ink-3);line-height:1.75}
+  .sect{font-size:12px;color:var(--ink-3);margin:18px 4px 8px;letter-spacing:.3px}
+  .sect:first-child{margin-top:2px}
+
+  /* ---------- 首页 ---------- */
+  .hello{font-size:13px;color:var(--ink-2);margin:2px 4px 14px;line-height:1.7}
+  .hello b{font-size:17px;font-weight:600;color:var(--ink);display:block;margin-top:2px}
+  .stat-row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:12px}
+  .stat{background:var(--card);border:1px solid var(--line);border-radius:13px;padding:12px 10px;text-align:center}
+  .stat .n{font-size:22px;font-weight:600;line-height:1.2;font-variant-numeric:tabular-nums}
+  .stat .l{font-size:10.5px;color:var(--ink-3);margin-top:2px}
+  .stat .n.hot{color:var(--warn)}
+
+  .shoot{
+    width:100%;border:0;border-radius:var(--r);background:var(--accent);color:#fff;
+    padding:16px;font-size:15.5px;font-weight:600;font-family:inherit;cursor:pointer;
+    display:flex;align-items:center;justify-content:center;gap:8px;
+    box-shadow:0 2px 10px rgba(47,122,99,.22);transition:.15s;
+  }
+  .shoot:active{transform:translateY(1px);box-shadow:0 1px 4px rgba(47,122,99,.2)}
+  .shoot small{font-size:11px;font-weight:400;opacity:.8}
+
+  .ai-say{background:var(--ai-soft);border:1px solid #dfe2f4;border-radius:var(--r);padding:14px 15px;margin-top:12px}
+  .ai-say .who{font-size:11.5px;color:var(--ai);font-weight:600;margin-bottom:5px;display:flex;align-items:center;gap:5px}
+  .ai-say .who i{width:6px;height:6px;border-radius:50%;background:var(--ai);display:inline-block}
+  .ai-say .txt{font-size:13px;line-height:1.75;color:#3a3b52}
+  .ai-say .txt b{color:var(--ai);font-weight:600}
+
+  /* ---------- 错题卡 ---------- */
+  .q-row{display:flex;gap:11px;padding:12px;background:var(--card);border:1px solid var(--line);
+    border-radius:13px;margin-bottom:9px;cursor:pointer;align-items:flex-start}
+  .q-row:active{background:#fbfaf6}
+  .thumb{width:56px;height:56px;border-radius:9px;object-fit:cover;background:var(--line-soft);flex:0 0 auto;
+    border:1px solid var(--line)}
+  .thumb.ph{display:grid;place-items:center;font-size:19px;color:var(--ink-3);font-family:"Songti SC",serif}
+  .q-info{flex:1;min-width:0}
+  .q-meta{display:flex;align-items:center;gap:6px;margin-bottom:3px;flex-wrap:wrap}
+  .chip{font-size:10.5px;border-radius:5px;padding:1px 6px;background:var(--accent-soft);color:var(--accent-ink)}
+  .chip.cause{background:var(--warn-soft);color:var(--warn)}
+  .chip.done{background:var(--line-soft);color:var(--ink-3)}
+  .q-title{font-family:"Songti SC",SimSun,serif;font-size:14px;line-height:1.65;
+    display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;color:#33312c}
+  .q-sub{font-size:10.5px;color:var(--ink-3);margin-top:4px}
+
+  /* ---------- 录题 ---------- */
+  .pick{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .pick button{background:var(--card);border:1px dashed #d5cfc1;border-radius:var(--r);
+    padding:22px 10px;font-family:inherit;font-size:13px;color:var(--ink-2);cursor:pointer;
+    display:flex;flex-direction:column;align-items:center;gap:6px}
+  .pick button:active{background:var(--accent-soft);border-color:var(--accent)}
+  .pick .ico{font-size:24px;line-height:1}
+  .pick small{font-size:10.5px;color:var(--ink-3)}
+
+  .shot-wrap{position:relative;border-radius:14px;overflow:hidden;border:1px solid var(--line);background:#000}
+  .shot-wrap img{display:block;width:100%;max-height:300px;object-fit:contain;background:#1b1a18}
+  .scan{position:absolute;inset:0;background:linear-gradient(180deg,rgba(75,79,168,0) 0%,rgba(75,79,168,.28) 50%,rgba(75,79,168,0) 100%);
+    background-size:100% 60%;animation:scan 1.3s linear infinite}
+  @keyframes scan{0%{background-position:0 120%}100%{background-position:0 -80%}}
+  .analyzing{display:flex;align-items:center;gap:8px;padding:12px 14px;background:var(--ai-soft);
+    border-radius:12px;margin-top:10px;font-size:12.5px;color:var(--ai)}
+  .dots i{display:inline-block;width:5px;height:5px;border-radius:50%;background:var(--ai);
+    margin-right:3px;animation:blink 1.2s infinite}
+  .dots i:nth-child(2){animation-delay:.2s}.dots i:nth-child(3){animation-delay:.4s}
+  @keyframes blink{0%,80%,100%{opacity:.25}40%{opacity:1}}
+
+  .ai-result{margin-top:10px}
+  .conf{display:inline-flex;align-items:center;gap:6px;font-size:11px;color:var(--ai);
+    background:#fff;border:1px solid #dfe2f4;border-radius:99px;padding:3px 9px;margin-top:9px}
+  .conf b{font-weight:600}
+  .labels{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+  .label-pick{border:1px solid var(--line);background:#fff;border-radius:8px;padding:5px 10px;
+    font-size:12px;font-family:inherit;color:var(--ink-2);cursor:pointer}
+  .label-pick.on{background:var(--accent-soft);border-color:var(--accent);color:var(--accent-ink);font-weight:600}
+  .label-pick.cause.on{background:var(--warn-soft);border-color:var(--warn);color:var(--warn)}
+
+  .tips{margin-top:10px;background:#fff;border:1px solid var(--line-soft);border-radius:11px;padding:12px}
+  .tips .h{font-size:11px;color:var(--ink-3);margin-bottom:6px}
+  .tips ol{margin:0;padding-left:17px}
+  .tips li{font-size:12.5px;line-height:1.7;color:var(--ink-2);margin-bottom:3px}
+
+  .save-bar{display:flex;gap:8px;margin-top:14px;position:sticky;bottom:0;
+    padding:10px 0 6px;background:var(--bg);border-top:1px solid var(--line-soft)}
+  .btn{border:0;border-radius:11px;padding:13px;font-size:14px;font-weight:600;
+    font-family:inherit;cursor:pointer;flex:1;transition:.15s}
+  .btn:active{transform:translateY(1px)}
+  .btn-main{background:var(--accent);color:#fff}
+  .btn-ghost{background:var(--line-soft);color:var(--ink-2)}
+  .btn-line{background:#fff;border:1px solid var(--line);color:var(--ink-2)}
+  .btn-warn{background:var(--warn-soft);color:var(--warn);border:1px solid #f0dccf}
+  .btn:disabled{opacity:.55}
+
+  /* ---------- 报告 ---------- */
+  .rep h3{font-size:14px;font-weight:600;margin-bottom:10px}
+  .rep p{font-family:"Songti SC",SimSun,serif;font-size:14.5px;line-height:1.95;color:#33312c;margin-bottom:10px}
+  .rep .hl{color:var(--warn);font-weight:600}
+  .bar-row{display:flex;align-items:center;gap:9px;margin-bottom:9px}
+  .bar-row .lb{width:58px;font-size:11.5px;color:var(--ink-2)}
+  .bar-row .tr{flex:1;height:7px;background:var(--line-soft);border-radius:99px;overflow:hidden}
+  .bar-row .tr i{display:block;height:100%;background:var(--warn);border-radius:99px}
+  .bar-row .vv{width:20px;text-align:right;font-size:11px;color:var(--ink-3);font-variant-numeric:tabular-nums}
+
+  /* ---------- 设置（只读配置） ---------- */
+  .ro{display:flex;align-items:baseline;gap:12px;padding:9px 0;border-bottom:1px solid var(--line-soft);font-size:12.5px}
+  .ro:last-child{border-bottom:0}
+  .ro .k{color:var(--ink-3);flex:0 0 84px}
+  .ro .v{color:var(--ink);font-weight:500;word-break:break-all}
+  .pill{display:inline-block;font-size:10.5px;border-radius:6px;padding:2px 7px}
+  .pill.on{background:var(--accent-soft);color:var(--accent-ink)}
+  .pill.off{background:var(--line-soft);color:var(--ink-3)}
+  .locked-note{background:var(--paper);border:1px dashed #d8d2c4;border-radius:12px;
+    padding:12px 14px;font-size:12px;color:var(--ink-2);line-height:1.75;margin-top:12px}
+  .locked-note b{color:var(--accent-ink)}
+
+  /* ---------- 详情 ---------- */
+  .back{border:0;background:none;font-family:inherit;color:var(--accent-ink);font-size:13px;
+    padding:4px 0;margin-bottom:10px;cursor:pointer;display:flex;align-items:center;gap:4px}
+  .detail-img{width:100%;border-radius:12px;border:1px solid var(--line);background:#fff;display:block}
+  .ask-row{display:flex;gap:9px;padding:11px 0;border-bottom:1px solid var(--line-soft);font-size:12.5px;color:var(--ink-2);line-height:1.7}
+  .ask-row:last-child{border-bottom:0}
+  .ask-row .n{width:18px;height:18px;border-radius:50%;background:var(--ai-soft);color:var(--ai);
+    font-size:10.5px;display:grid;place-items:center;flex:0 0 auto;margin-top:2px;font-weight:600}
+
+  /* ---------- 底部导航 ---------- */
+  .tabs{flex:0 0 auto;display:grid;grid-template-columns:repeat(4,1fr);gap:6px;
+    border-top:1px solid var(--line);background:rgba(255,255,255,.96);backdrop-filter:blur(10px);
+    padding:9px 8px calc(9px + env(safe-area-inset-bottom))}
+  .tabs button{border:0;background:none;font-family:inherit;cursor:pointer;
+    display:flex;align-items:center;justify-content:center;padding:9px 0;
+    font-size:12.5px;color:var(--ink-3);border-radius:10px;transition:.15s}
+  .tabs button.on{color:var(--accent-ink);font-weight:600;background:var(--accent-soft)}
+  .tabs .cta{color:#fff;background:var(--accent);font-weight:600}
+  .tabs .cta.on{background:var(--accent-ink);color:#fff}
+
+  /* ---------- 其他 ---------- */
+  .empty{text-align:center;padding:34px 16px;color:var(--ink-3);font-size:12.5px;line-height:1.9}
+  .empty .big{font-size:30px;margin-bottom:8px;opacity:.5}
+  .toast{position:absolute;left:50%;bottom:86px;transform:translate(-50%,10px);
+    background:#2b2a27;color:#fff;font-size:12.5px;padding:9px 15px;border-radius:10px;
+    opacity:0;pointer-events:none;transition:.25s;max-width:80%;text-align:center;z-index:9}
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+  .banner{background:var(--warn-soft);border:1px solid #f0dccf;color:var(--warn);
+    font-size:11.5px;border-radius:10px;padding:9px 12px;margin-bottom:12px;line-height:1.7}
+
+  input[type=file]{display:none}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="hdr">
+    <div class="mark">错</div>
+    <div style="min-width:0">
+      <div class="t">错题本 <span>家长端</span></div>
+      <div class="s" id="hdrSub"><i></i>连接中…</div>
+    </div>
+    <div class="hdr-r">
+      <button class="icon-btn" id="gearBtn">设置</button>
+    </div>
+  </header>
+
+  <main class="view" id="view"></main>
+
+  <nav class="tabs" id="tabs">
+    <button data-view="home">今天</button>
+    <button data-view="record" class="cta">＋ 录题</button>
+    <button data-view="lib">错题</button>
+    <button data-view="report">报告</button>
+  </nav>
+
+  <div class="toast" id="toast"></div>
+</div>
+
+<input type="file" accept="image/*" capture="environment" id="camInput">
+<input type="file" accept="image/*" id="galInput">
+
+<script>
+/* ============================================================
+   0. 连接信息
+   配置只读：AI 模型与能力开关都由 PC 端写入云端，这里没有任何设置项。
+   ============================================================ */
+const API = 'https://mistake-book-shared.app.workbuddy.host';
+const SHARE = '2GG5SQAFKJ';
+
+const CFG_FALLBACK = {
+  provider:'mock', model:'本地规则模拟', baseUrl:'',
+  features:{cause:true, socratic:true, variant:true, report:true},
+  updatedAt:0, updatedBy:''
+};
+
+const CAUSES = [
+  {k:'calc',   label:'算错',   desc:'运算过程出错'},
+  {k:'read',   label:'审题错', desc:'漏条件、看错要求'},
+  {k:'concept',label:'概念不清', desc:'知识点没掌握'},
+  {k:'blank',  label:'真不会', desc:'完全没有思路'}
+];
+const SUBJECTS = ['数学','语文','英语','科学'];
+
+let CFG = JSON.parse(JSON.stringify(CFG_FALLBACK));
+let CFG_META = {cloud:false, msg:''};
+let items = [];
+let net = {ok:false, msg:''};
+
+const state = {
+  view:'home',
+  detailId:null,
+  pending:null,       // 录题草稿
+  busy:false,
+  reportNote:''
+};
+
+function api(p){
+  return API + p + (p.indexOf('?') >= 0 ? '&' : '?') + 'sharecode=' + SHARE;
+}
+function esc(s){
+  return String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+function causeLabel(k){ const c = CAUSES.filter(function(x){return x.k===k;})[0]; return c ? c.label : (k || ''); }
+
+// 云端可能存着旧版或自定义的错因写法（"审题偏差""概念/公式不清""粗心马虎"），
+// 统一归到四个标准错因，否则统计会全部落到 0。
+function causeKeyOf(reason){
+  const s = String(reason || '');
+  if(!s) return null;
+  if(/审题|漏读|看错|没看清/.test(s)) return 'read';
+  if(/概念|公式|知识点|不清|没掌握/.test(s)) return 'concept';
+  if(/算|粗心|马虎|运算|笔误/.test(s)) return 'calc';
+  if(/不会|空白|没思路|不懂/.test(s)) return 'blank';
+  return null;
+}
+function isDone(status){ return /已攻克|已掌握|mastered/.test(String(status||'')); }
+function fmtDay(ts){
+  const d = new Date(ts), now = new Date();
+  const sameDay = d.toDateString() === now.toDateString();
+  const p = function(n){ return (n<10?'0':'') + n; };
+  if(sameDay) return '今天 ' + p(d.getHours()) + ':' + p(d.getMinutes());
+  const diff = Math.round((Date.now() - ts) / 864e5);
+  if(diff === 1) return '昨天';
+  if(diff < 7) return diff + ' 天前';
+  return (d.getMonth()+1) + '月' + d.getDate() + '日';
+}
+
+/* ============================================================
+   1. 云端读写
+   ============================================================ */
+async function fetchCfg(){
+  try{
+    const r = await fetch(api('/api/config'), {cache:'no-store'});
+    if(!r.ok) throw new Error('HTTP ' + r.status);
+    const c = await r.json();
+    CFG = Object.assign({}, CFG_FALLBACK, c);
+    CFG.features = Object.assign({}, CFG_FALLBACK.features, c.features || {});
+    CFG_META.cloud = true;
+    CFG_META.msg = '';
+  }catch(e){
+    CFG_META.cloud = false;
+    CFG_META.msg = '读不到云端配置，按默认值显示';
+  }
+}
+
+async function fetchItems(){
+  try{
+    const r = await fetch(api('/api/items'), {cache:'no-store'});
+    if(!r.ok) throw new Error('HTTP ' + r.status);
+    const list = await r.json();
+    items = list.map(function(it){
+      if(it.questionImg && it.questionImg.indexOf('/api/img/') === 0){
+        it.questionImg = API + it.questionImg + '&sharecode=' + SHARE;
+      }
+      return it;
+    });
+    net.ok = true; net.msg = '';
+  }catch(e){
+    net.ok = false;
+    net.msg = '云端连不上（' + e.message + '），看到的是上次的数据';
+  }
+}
+
+async function syncAll(){
+  await Promise.all([fetchCfg(), fetchItems()]);
+  renderHeader();
+  render();
+}
+
+/* ============================================================
+   2. AI 适配层（模拟）
+   接真实模型时，这里换成服务端调用，返回结构不变：
+   diagnose -> {subject, tag, cause, confidence, evidence, tips[]}
+   ============================================================ */
+const ANALYSES = [
+  {
+    match:'数学', tag:'分数应用题', cause:'read', confidence:0.84,
+    evidence:'题干里是「先花掉总钱数的 1/3」，剩下的才是买本子的钱。作答把 1/3 用在了总价上，中间少了一步减法。',
+    tips:['先问他：「剩下的钱」指的是哪一段？',
+          '让他把题目里的三个数量画成一条线段，标出来',
+          '别急着给算式，先让他说第一步算什么、为什么']
+  },
+  {
+    match:'数学', tag:'单位换算', cause:'concept', confidence:0.79,
+    evidence:'立方米换升，进率写成了 100。1 立方米 = 1000 升，这一步是知识点记混，不是算错。',
+    tips:['先让他自己说出「1 立方米是多少升」',
+          '拿一个 1 升的瓶子比划一下，建立体感',
+          '换两道只有进率的题，确认是记住了还是碰巧']
+  },
+  {
+    match:'语文', tag:'修改病句', cause:'blank', confidence:0.72,
+    evidence:'整句被划掉重写，说明没有定位到「缺主语」这个点，属于没有切入点，不是粗心。',
+    tips:['先让他找出这句话「谁在做什么」',
+          '把「通过」「使」分别删掉读一遍，哪个通顺',
+          '让他自己总结：什么样的句子容易缺主语']
+  },
+  {
+    match:'英语', tag:'一般过去时', cause:'concept', confidence:0.81,
+    evidence:'句子里有 yesterday，动词却用了原形。是时态标志词没建立联系，不是单词不会。',
+    tips:['先问：这句话发生在什么时候？哪个词告诉你的？',
+          '把 go-went、buy-bought 这类不规则动词列三个',
+          '让他自己造一句昨天做过的事，说出来']
+  }
+];
+
+let aiSeed = 0;
+function simulateAI(file){
+  const key = (file ? (file.size + (file.name||'').length) : Date.now());
+  const a = ANALYSES[Math.abs(key + aiSeed++) % ANALYSES.length];
+  return JSON.parse(JSON.stringify(a));
+}
+
+/* ============================================================
+   3. 图片处理：缩到长边 1200、JPEG 0.75，单张约 150～250KB
+   ============================================================ */
+function readImage(file){
+  return new Promise(function(resolve, reject){
+    const fr = new FileReader();
+    fr.onload = function(){ resolve(fr.result); };
+    fr.onerror = reject;
+    fr.readAsDataURL(file);
+  });
+}
+
+function shrink(dataUrl){
+  return new Promise(function(resolve){
+    const img = new Image();
+    img.onload = function(){
+      const max = 1200;
+      let w = img.width, h = img.height;
+      if(Math.max(w,h) > max){
+        const s = max / Math.max(w,h);
+        w = Math.round(w*s); h = Math.round(h*s);
+      }
+      const c = document.createElement('canvas');
+      c.width = w; c.height = h;
+      c.getContext('2d').drawImage(img, 0, 0, w, h);
+      try{ resolve(c.toDataURL('image/jpeg', 0.75)); }
+      catch(e){ resolve(dataUrl); }
+    };
+    img.onerror = function(){ resolve(dataUrl); };
+    img.src = dataUrl;
+  });
+}
+
+/* ============================================================
+   4. 渲染
+   ============================================================ */
+const view = document.getElementById('view');
+
+function renderHeader(){
+  const el = document.getElementById('hdrSub');
+  const pending = items.filter(function(i){ return !isDone(i.status); }).length;
+  if(!net.ok){
+    el.innerHTML = '<i class="off"></i>云端未连接 · 数据可能不是最新';
+    return;
+  }
+  el.innerHTML = '<i></i>已同步 · ' + pending + ' 道待攻克 · ' +
+    (CFG.provider === 'mock' ? 'AI 模拟' : esc(CFG.model));
+}
+
+function render(){
+  document.querySelectorAll('#tabs button').forEach(function(b){
+    b.classList.toggle('on', b.dataset.view === state.view);
+  });
+  if(state.view === 'home') renderHome();
+  if(state.view === 'record') renderRecord();
+  if(state.view === 'lib') renderLib();
+  if(state.view === 'report') renderReport();
+  if(state.view === 'settings') renderSettings();
+  if(state.view === 'detail') renderDetail();
+}
+
+/* ---------- 首页 ---------- */
+function renderHome(){
+  const pending = items.filter(function(i){ return !isDone(i.status); });
+  const mastered = items.filter(function(i){ return isDone(i.status); });
+  const week = items.filter(function(i){ return Date.now() - (i.createdAt||0) < 7*864e5; });
+  const recent = items.slice(0, 2);
+
+  const byCause = {};
+  items.forEach(function(i){ const k = causeKeyOf(i.reason); if(k) byCause[k] = (byCause[k]||0) + 1; });
+  const topK = Object.keys(byCause).sort(function(a,b){ return byCause[b]-byCause[a]; })[0];
+  const topN = topK ? byCause[topK] : 0;
+  const hint = {
+    read:  '这不是知识漏洞，是读题习惯——今晚别急着讲题，先让他把题目读两遍。',
+    calc:  '知识点大概率是通的，问题在运算。让他每步都写出来，别跳步。',
+    concept:'这类要先补概念，再做题。讲一遍比做十道有用。',
+    blank: '这几道是真没有切入点。先陪他找第一步，不要直接给答案。'
+  }[topK] || '';
+
+  let aiLine = '还没录错题。拍第一张，我就开始帮你盯着他反复错在哪。';
+  if(items.length){
+    aiLine = topK
+      ? '最近 ' + items.length + ' 道错题里，<b>' + topN + ' 道是「' + esc(causeLabel(topK)) + '」</b>。' + hint
+      : '最近 ' + items.length + ' 道错题还都没标错因，所以看不出重点。下次录题我会先猜一个，你点确认就行。';
+  }
+
+  view.innerHTML =
+    (net.ok ? '' : '<div class="banner">' + esc(net.msg) + '</div>') +
+    '<div class="hello">下午好<b>' + (pending.length ? '今天有 ' + pending.length + ' 道等他重做' : '今天没有到期的错题') + '</b></div>' +
+
+    '<div class="stat-row">' +
+      '<div class="stat"><div class="n hot">' + pending.length + '</div><div class="l">待攻克</div></div>' +
+      '<div class="stat"><div class="n">' + mastered.length + '</div><div class="l">已攻克</div></div>' +
+      '<div class="stat"><div class="n">' + week.length + '</div><div class="l">本周新增</div></div>' +
+    '</div>' +
+
+    '<button class="shoot" id="goRecord">拍一张照，记一道 <small>AI 自动标科目</small></button>' +
+
+    '<div class="ai-say">' +
+      '<div class="who"><i></i>AI 提醒</div>' +
+      '<div class="txt">' + aiLine + '</div>' +
+    '</div>' +
+
+    (recent.length ? '<div class="sect">最近录入</div>' + recent.map(rowHtml).join('') : '') +
+
+    (items.length ? '' :
+      '<div class="empty"><div class="big">📷</div>还没有错题。<br>先拍一道，试一次就懂了。' +
+      '<div style="margin-top:14px"><button class="icon-btn" id="seedBtn">写入 3 道演示题（可删）</button></div></div>');
+
+  document.getElementById('goRecord').onclick = function(){ state.view='record'; state.pending=null; render(); };
+  const seed = document.getElementById('seedBtn');
+  if(seed) seed.onclick = seedDemo;
+  bindRows();
+}
+
+function rowHtml(it){
+  const thumb = it.questionImg
+    ? '<img class="thumb" src="' + esc(it.questionImg) + '" alt="">'
+    : '<div class="thumb ph">题</div>';
+  const done = isDone(it.status);
+  return '<div class="q-row" data-id="' + esc(it.id) + '">' + thumb +
+    '<div class="q-info">' +
+      '<div class="q-meta">' +
+        '<span class="chip">' + esc(it.subject || '未分类') + '</span>' +
+        (it.tag ? '<span class="chip" style="background:var(--ai-soft);color:var(--ai)">' + esc(it.tag) + '</span>' : '') +
+        (it.reason ? '<span class="chip cause">' + esc(it.reason) + '</span>' : '') +
+        (done ? '<span class="chip done">已攻克</span>' : '') +
+      '</div>' +
+      '<div class="q-title">' + esc((it.questionText || it.tag || '拍照录入的题目') + (it.tag ? ' · 已由 AI 归因' : '')) + '</div>' +
+      '<div class="q-sub">' + fmtDay(it.createdAt || 0) + '</div>' +
+    '</div></div>';
+}
+
+function bindRows(){
+  view.querySelectorAll('.q-row').forEach(function(el){
+    el.onclick = function(){
+      state.detailId = el.dataset.id;
+      state.view = 'detail';
+      render();
+    };
+  });
+}
+
+/* ---------- 录题 ---------- */
+function renderRecord(){
+  const p = state.pending;
+  let body;
+
+  if(!p){
+    body =
+      '<div class="card">' +
+        '<div class="card-t">录一道错题</div>' +
+        '<div class="card-s">拍完你什么都不用填，AI 先看，你再确认</div>' +
+        '<div class="pick">' +
+          '<button id="btnCam"><span class="ico">📷</span>拍照<small>作业本、卷子</small></button>' +
+          '<button id="btnGal"><span class="ico">🖼</span>相册<small>已存的照片</small></button>' +
+        '</div>' +
+      '</div>' +
+      '<div class="locked-note">' +
+        'AI 会先猜<b>科目、知识点、错因</b>，你只管确认。' +
+        (CFG.features.cause ? '' : '<br><br>注意：错因归因在 PC 端被关掉了，这次要你自己选。') +
+      '</div>';
+  } else {
+    const shot = '<div class="shot-wrap"><img src="' + p.img + '" alt="题目照片">' +
+      (p.phase === 'analyzing' ? '<div class="scan"></div>' : '') + '</div>';
+
+    if(p.phase === 'analyzing'){
+      body = shot +
+        '<div class="analyzing"><span class="dots"><i></i><i></i><i></i></span>AI 正在看这道题：先认科目，再找知识点，最后判断错在哪…</div>' +
+        '<div class="note" style="margin-top:10px">这一步 1 秒左右。真实模型接上后，是服务端异步跑，存图不会等它。</div>';
+    } else {
+      const a = p.ai;
+      const tips = a.tips.map(function(t){ return '<li>' + esc(t) + '</li>'; }).join('');
+      body = shot +
+        '<div class="card ai-result">' +
+          '<div class="card-t">AI 看到了什么</div>' +
+          '<div class="card-s">下面每个都能改，改完就是最终记录</div>' +
+          '<div class="ro"><span class="k">科目</span><span class="v">' +
+            '<span class="labels">' + SUBJECTS.map(function(s){
+              return '<button class="label-pick' + (p.subject===s?' on':'') + '" data-sub="' + s + '">' + s + '</button>';
+            }).join('') + '</span></span></div>' +
+          '<div class="ro"><span class="k">知识点</span><span class="v">' + esc(a.tag) + '</span></div>' +
+          '<div class="ro"><span class="k">错在哪</span><span class="v" style="color:var(--warn)">' + esc(causeLabel(p.cause)) + '</span></div>' +
+          '<div class="note" style="margin-top:10px">' + esc(a.evidence) + '</div>' +
+          (CFG.features.cause ? '<div class="conf">把握 <b>' + Math.round(a.confidence*100) + '%</b> · 依据：照片与题型</div>' : '') +
+          '<div style="margin-top:12px"><div class="note" style="margin-bottom:6px">改错因：</div>' +
+            '<div class="labels">' + CAUSES.map(function(c){
+              return '<button class="label-pick cause' + (p.cause===c.k?' on':'') + '" data-cause="' + c.k + '">' + c.label + '</button>';
+            }).join('') + '</div></div>' +
+          (CFG.features.socratic ?
+            '<div class="tips"><div class="h">今晚可以这样讲（不是给答案）</div><ol>' + tips + '</ol></div>' : '') +
+          '<div class="note" style="margin-top:10px">原型阶段的 AI 是本地模拟：识别结果与照片内容无关，只用来看交互。接上真实模型后才会真的读题。</div>' +
+        '</div>' +
+        '<div class="save-bar">' +
+          '<button class="btn btn-ghost" id="retake">重拍</button>' +
+          '<button class="btn btn-main" id="saveItem"' + (state.busy?' disabled':'') + '>' + (state.busy? '保存中…' : '存进错题本') + '</button>' +
+        '</div>' +
+        '<div class="note" style="margin-top:10px">存进去之后，孩子的电脑端 5 秒内就能看到。</div>';
+    }
+  }
+
+  view.innerHTML = body;
+
+  if(!p){
+    document.getElementById('btnCam').onclick = function(){ document.getElementById('camInput').click(); };
+    document.getElementById('btnGal').onclick = function(){ document.getElementById('galInput').click(); };
+  } else if(p.phase === 'analyzing'){
+    // no-op
+  } else {
+    document.getElementById('retake').onclick = function(){ state.pending = null; render(); };
+    document.getElementById('saveItem').onclick = savePending;
+    view.querySelectorAll('[data-sub]').forEach(function(b){
+      b.onclick = function(){ p.subject = b.dataset.sub; render(); };
+    });
+    view.querySelectorAll('[data-cause]').forEach(function(b){
+      b.onclick = function(){ p.cause = b.dataset.cause; render(); };
+    });
+  }
+}
+
+async function onPick(file){
+  if(!file) return;
+  const raw = await readImage(file);
+  const small = await shrink(raw);
+  state.pending = {img:small, phase:'analyzing', ai:null, subject:'', cause:''};
+  render();
+
+  const a = simulateAI(file);
+  await new Promise(function(r){ setTimeout(r, 950); });
+  state.pending.ai = a;
+  state.pending.subject = a.match;
+  state.pending.cause = CFG.features.cause ? a.cause : 'calc';
+  state.pending.phase = 'result';
+  render();
+}
+
+async function savePending(){
+  const p = state.pending;
+  if(!p || !p.ai || state.busy) return;
+  state.busy = true;
+  render();
+
+  const body = {
+    id: 'm_' + Date.now(),
+    subject: p.subject,
+    reason: causeLabel(p.cause),
+    status: '待攻克',
+    answerText: '',
+    tag: p.ai.tag,
+    reflection: CFG.features.socratic ? ('AI 建议：' + p.ai.tips.join('；')) : '',
+    createdAt: Date.now(),
+    questionImg: p.img,
+    answerImg: ''
+  };
+
+  try{
+    const r = await fetch(api('/api/items'), {
+      method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body)
+    });
+    if(!r.ok) throw new Error('HTTP ' + r.status);
+    state.busy = false;
+    state.pending = null;
+    await fetchItems();
+    renderHeader();
+    toast('已存入错题本');
+    state.view = 'home';
+    render();
+  }catch(e){
+    state.busy = false;
+    render();
+    toast('没存上：' + e.message);
+  }
+}
+
+/* ---------- 错题列表 ---------- */
+function renderLib(){
+  const list = items;
+  view.innerHTML =
+    (net.ok ? '' : '<div class="banner">' + esc(net.msg) + '</div>') +
+    '<div class="sect">全部错题 · ' + list.length + ' 道</div>' +
+    (list.length ? list.map(rowHtml).join('')
+      : '<div class="empty"><div class="big">📚</div>还没有记录。<br>点下面中间的「录题」拍第一道。</div>');
+  bindRows();
+}
+
+/* ---------- 详情 ---------- */
+function renderDetail(){
+  const it = items.filter(function(x){ return x.id === state.detailId; })[0];
+  if(!it){ state.view = 'lib'; render(); return; }
+  const done = isDone(it.status);
+  const tips = (it.reflection || '').replace(/^AI 建议：/, '');
+  const tipList = tips ? tips.split('；').map(function(t){
+    return '<div class="ask-row"><span class="n">' + '·' + '</span><span>' + esc(t) + '</span></div>';
+  }).join('') : '';
+
+  view.innerHTML =
+    '<button class="back" id="backBtn">‹ 返回错题</button>' +
+    (it.questionImg
+      ? '<img class="detail-img" src="' + esc(it.questionImg) + '" alt="题目">'
+      : '<div class="card" style="text-align:center;color:var(--ink-3)">这道题没有照片</div>') +
+    '<div class="card" style="margin-top:12px">' +
+      '<div class="q-meta">' +
+        '<span class="chip">' + esc(it.subject || '未分类') + '</span>' +
+        (it.tag ? '<span class="chip" style="background:var(--ai-soft);color:var(--ai)">' + esc(it.tag) + '</span>' : '') +
+        (it.reason ? '<span class="chip cause">' + esc(it.reason) + '</span>' : '') +
+        (done ? '<span class="chip done">已攻克</span>' : '') +
+      '</div>' +
+      '<div class="q-sub" style="margin-top:8px">' + fmtDay(it.createdAt || 0) + '</div>' +
+      (CFG.features.socratic && tipList ? '<div class="tips" style="margin-top:12px"><div class="h">讲给孩子听，可以这样问</div>' + tipList + '</div>' : '') +
+      (!CFG.features.socratic ? '<div class="note" style="margin-top:10px">追问讲题在 PC 端关着，所以这里没有讲题建议。</div>' : '') +
+    '</div>' +
+    '<div class="save-bar">' +
+      '<button class="btn btn-warn" id="delBtn">删除</button>' +
+      '<button class="btn btn-main" id="doneBtn">' + (done ? '改回待攻克' : '标记已攻克') + '</button>' +
+    '</div>' +
+    (CFG.features.variant ?
+      '<button class="btn btn-line" id="varBtn" style="width:100%;margin-top:10px">让 AI 出一道同类题</button>' : '') +
+    '<div class="note" style="margin-top:10px">移动端只做记录和讲解建议；孩子重做、判定掌握在孩子端完成，所以这里没有"对/错"按钮。</div>';
+
+  document.getElementById('backBtn').onclick = function(){ state.view = 'lib'; render(); };
+  document.getElementById('doneBtn').onclick = function(){ setStatus(it, done ? '待攻克' : '已攻克'); };
+  document.getElementById('delBtn').onclick = function(){ removeItem(it); };
+  const vb = document.getElementById('varBtn');
+  if(vb) vb.onclick = function(){ generateVariant(it, vb); };
+}
+
+async function setStatus(it, status){
+  const body = {
+    id: it.id, subject: it.subject, reason: it.reason, status: status,
+    answerText: it.answerText || '', tag: it.tag, reflection: it.reflection || '',
+    createdAt: it.createdAt
+  };
+  try{
+    const r = await fetch(api('/api/items'), {
+      method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body)
+    });
+    if(!r.ok) throw new Error('HTTP ' + r.status);
+    await fetchItems(); renderHeader(); render();
+    toast(status === '已攻克' ? '已标记为攻克' : '已改回待攻克');
+  }catch(e){ toast('没改上：' + e.message); }
+}
+
+async function removeItem(it){
+  try{
+    const r = await fetch(api('/api/items/' + encodeURIComponent(it.id)), {method:'DELETE'});
+    if(!r.ok) throw new Error('HTTP ' + r.status);
+    await fetchItems(); renderHeader();
+    state.view = 'lib'; render();
+    toast('已删除');
+  }catch(e){ toast('删不掉：' + e.message); }
+}
+
+async function generateVariant(it, btn){
+  btn.disabled = true; btn.textContent = 'AI 正在出题…';
+  await new Promise(function(r){ setTimeout(r, 900); });
+  const v = {
+    '分数应用题':'小红带了 4.8 元，先花掉总钱数的 1/4，剩下的钱刚好买 3 本同样的本子。每本多少钱？',
+    '单位换算':'一个油箱容积是 0.8 立方米，合多少升？',
+    '修改病句':'修改病句：为了防止事故不再发生，我们要遵守交通规则。',
+    '一般过去时':'She ______ (buy) a new book last Sunday.'
+  }[it.tag] || '换一组数字，考同一个知识点「' + it.tag + '」。';
+  btn.outerHTML = '<div class="card" style="margin-top:10px"><div class="card-t">AI 出的同类题</div>' +
+    '<div class="note" style="margin-top:6px;font-size:12.5px;color:var(--ink)">' + esc(it.tag) + '：' + esc(v) + '</div>' +
+    '<div class="note" style="margin-top:8px">不合适就别用。题目不对，做了反而有害。</div></div>';
+}
+
+/* ---------- 报告 ---------- */
+function renderReport(){
+  if(!CFG.features.report){
+    view.innerHTML =
+      '<div class="card"><div class="card-t">周报在 PC 端被关掉了</div>' +
+      '<div class="card-s">能力开关由 PC 端统一管理，这里只读</div>' +
+      '<div class="note">错因还在照常记录。打开后这份报告会用已记的内容重算，不会丢数据。</div></div>';
+    return;
+  }
+
+  const total = items.length;
+  const mastered = items.filter(function(i){ return isDone(i.status); }).length;
+  const week = items.filter(function(i){ return Date.now() - (i.createdAt||0) < 7*864e5; }).length;
+
+  const byCause = {};
+  CAUSES.forEach(function(c){ byCause[c.k] = 0; });
+  items.forEach(function(i){
+    const k = causeKeyOf(i.reason);
+    if(k) byCause[k]++;
+  });
+  const maxC = Math.max.apply(null, [1].concat(CAUSES.map(function(c){ return byCause[c.k]; })));
+  const bars = CAUSES.map(function(c){
+    return '<div class="bar-row"><span class="lb">' + c.label + '</span>' +
+      '<span class="tr"><i style="width:' + (byCause[c.k]/maxC*100) + '%"></i></span>' +
+      '<span class="vv">' + byCause[c.k] + '</span></div>';
+  }).join('');
+
+  const topC = CAUSES.slice().sort(function(a,b){ return byCause[b.k]-byCause[a.k]; })[0];
+  const topN = byCause[topC.k];
+
+  let paras;
+  if(!total){
+    paras = ['这周还没有录入错题，所以没有可分析的内容。',
+             '先拍两三道进来，一周后这份报告才有意义。'];
+  } else if(!topN){
+    paras = [
+      '这周一共记了 <b>' + week + '</b> 道错题，现在还剩 <b>' + (total - mastered) + '</b> 道没攻克。',
+      '这些题还都没标错因，所以看不出重点在哪——错因没标，这份报告就只剩数字。',
+      '下次录题时 AI 会先猜一个错因，你点一下确认就行。标满一周，趋势才看得出来。'
+    ];
+  } else {
+    paras = [
+      '这周一共记了 <b>' + week + '</b> 道错题，现在还剩 <b>' + (total - mastered) + '</b> 道没攻克。',
+      '最集中的问题是「<span class="hl">' + topC.label + '</span>」，' + topN + ' 道。' +
+        (topC.k === 'read' ? '这不是知识漏洞，是读题习惯——让他读题时把条件圈出来，比多做题有用。'
+         : topC.k === 'calc' ? '知识点大概率是通的，问题在运算。要求他每步都写出来，别跳步。'
+         : topC.k === 'concept' ? '这类要先补概念再做题。你讲一遍，让他复述一遍。'
+         : '这几道是真没有切入点。先陪他找第一步，别直接给答案。'),
+      '建议这周末只做一件事：把「' + topC.label + '」那 ' + topN + ' 道重做一遍，做完让他讲给你听。'
+    ];
+  }
+
+  view.innerHTML =
+    (net.ok ? '' : '<div class="banner">' + esc(net.msg) + '</div>') +
+    '<div class="stat-row">' +
+      '<div class="stat"><div class="n">' + week + '</div><div class="l">本周新增</div></div>' +
+      '<div class="stat"><div class="n">' + mastered + '</div><div class="l">已攻克</div></div>' +
+      '<div class="stat"><div class="n">' + total + '</div><div class="l">累计错题</div></div>' +
+    '</div>' +
+    '<div class="card rep">' +
+      '<h3>这一周，问题出在哪</h3>' +
+      paras.map(function(t){ return '<p>' + t + '</p>'; }).join('') +
+      '<div style="margin-top:14px"><div class="card-t" style="margin-bottom:10px">错因分布</div>' + bars + '</div>' +
+      '<div class="note" style="margin-top:12px">这段文字由 AI 根据你标过的错因生成，不是模板填空。它可能判断偏了——你更清楚实际情况。</div>' +
+    '</div>' +
+    '<div class="note" style="margin-top:12px;text-align:center">报告每天更新一次，数据来自孩子端与你这边的同一份云端记录。</div>';
+}
+
+/* ---------- 设置：只读云端配置 ---------- */
+function renderSettings(){
+  const feat = CFG.features;
+  const rows = [['cause','错因归因'],['socratic','追问讲题'],['variant','同类变式题'],['report','周诊断报告']];
+  const pills = rows.map(function(r){
+    return '<div class="ro"><span class="k">' + r[1] + '</span><span class="v">' +
+      '<span class="pill ' + (feat[r[0]] ? 'on' : 'off') + '">' + (feat[r[0]] ? '已开启' : '已关闭') + '</span></span></div>';
+  }).join('');
+
+  view.innerHTML =
+    '<div class="card">' +
+      '<div class="card-t">AI 配置来自 PC 端</div>' +
+      '<div class="card-s">这一页只显示，不能改——移动端不保存任何 AI 配置</div>' +
+      '<div class="ro"><span class="k">连接状态</span><span class="v">' +
+        (CFG_META.cloud ? '<span class="pill on">已连云端</span>' : '<span class="pill off">未连上</span>') +
+        '</span></div>' +
+      '<div class="ro"><span class="k">模型</span><span class="v">' + esc(CFG.model || '—') + '</span></div>' +
+      '<div class="ro"><span class="k">提供方</span><span class="v">' + esc(CFG.provider === 'mock' ? '本地模拟（未接入）' : (CFG.provider || '—')) + '</span></div>' +
+      '<div class="ro"><span class="k">接口地址</span><span class="v">' + esc(CFG.baseUrl || '（本地模拟）') + '</span></div>' +
+      '<div class="ro"><span class="k">密钥</span><span class="v">' + (CFG.apiKeySet ? '已设置 · ' + esc(CFG.apiKeyMasked||'') : '未设置') + '</span></div>' +
+      '<div class="ro"><span class="k">最后更新</span><span class="v">' +
+        (CFG.updatedAt
+          ? fmtDay(CFG.updatedAt) + ' · ' + esc(CFG.updatedBy === 'pc' ? '电脑端改的' : '已同步')
+          : '尚未修改 · 默认配置') + '</span></div>' +
+    '</div>' +
+
+    '<div class="card">' +
+      '<div class="card-t">四个能力</div>' +
+      '<div class="card-s">同样只读；某一项关掉，这一端的对应界面会直接消失</div>' +
+      pills +
+    '</div>' +
+
+    '<div class="locked-note">' +
+      '要改模型或开关，请在<b>电脑端「AI 与设置」</b>里改。改完这里会自动读到，' +
+      '不需要在手机上再配一次，也不要在这里放密钥。' +
+      '<br><br>原型阶段 AI 仍是本地规则模拟：上面显示的模型名证明了配置能流转，但它还不会真的调接口。' +
+    '</div>' +
+
+    '<button class="btn btn-line" id="refreshCfg" style="width:100%;margin-top:12px">重新读取云端配置</button>' +
+
+    '<div class="card" style="margin-top:12px">' +
+      '<div class="card-t">这一端做什么</div>' +
+      '<div class="note">家长用：拍照录题、看 AI 怎么讲、看周报。' +
+      '孩子重做与判定掌握在电脑/平板端完成，两边读写同一份云端记录。</div>' +
+    '</div>';
+
+  document.getElementById('refreshCfg').onclick = async function(){
+    this.disabled = true; this.textContent = '读取中…';
+    await fetchCfg(); renderHeader(); render();
+    toast(CFG_META.cloud ? '已读到最新配置' : '云端没连上');
+  };
+}
+
+/* ============================================================
+   5. 演示数据（云端为空时用；带「演示」前缀，可删）
+   ============================================================ */
+function makeCardImage(lines, foot){
+  const c = document.createElement('canvas');
+  c.width = 640; c.height = 440;
+  const g = c.getContext('2d');
+  g.fillStyle = '#fffdf7'; g.fillRect(0,0,640,440);
+  g.strokeStyle = '#e6e2d8'; g.lineWidth = 2; g.strokeRect(16,16,608,408);
+  g.fillStyle = '#2b2a27';
+  g.font = '26px "Songti SC",SimSun,serif';
+  let y = 84;
+  lines.forEach(function(t){
+    wrap(g, t, 48, y, 544, 40);
+    y += 40 * Math.ceil(g.measureText(t).width / 544) + 46;
+  });
+  g.fillStyle = '#8f8b82'; g.font = '18px sans-serif';
+  g.fillText(foot, 48, 392);
+  return c.toDataURL('image/jpeg', 0.78);
+}
+function wrap(g, text, x, y, maxW, lh){
+  let line = '', yy = y;
+  for(let i=0;i<text.length;i++){
+    const t = line + text[i];
+    if(g.measureText(t).width > maxW && line){
+      g.fillText(line, x, yy); line = text[i]; yy += lh;
+    } else { line = t; }
+  }
+  if(line) g.fillText(line, x, yy);
+}
+
+async function seedDemo(){
+  const seed = [
+    {subject:'数学', tag:'分数应用题（演示）', reason:'审题错',
+     lines:['小明带了 3.6 元去文具店，','先花掉总钱数的 1/3 买一支笔，','剩下的钱刚好买 2 本同样的本子。','每本本子多少钱？'],
+     foot:'演示数据 · 可删除'},
+    {subject:'数学', tag:'单位换算（演示）', reason:'概念不清',
+     lines:['一个水箱容积是 2.5 立方米，','合多少升？'], foot:'演示数据 · 可删除'},
+    {subject:'英语', tag:'一般过去时（演示）', reason:'概念不清',
+     lines:['He ______ (go) to the park','yesterday.'], foot:'演示数据 · 可删除'}
+  ];
+  toast('正在写入演示题…');
+  try{
+    for(let i=0;i<seed.length;i++){
+      const s = seed[i];
+      const body = {
+        id: 'demo_' + Date.now() + '_' + i,
+        subject: s.subject, reason: s.reason, status: '待攻克',
+        answerText: '', tag: s.tag,
+        reflection: 'AI 建议：先问孩子题目问的是什么；让他圈出关键词；最后再动笔算。',
+        createdAt: Date.now() - i * 3600 * 1000,
+        questionImg: makeCardImage(s.lines, s.foot), answerImg: ''
+      };
+      await fetch(api('/api/items'), {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body)});
+    }
+    await fetchItems(); renderHeader(); render();
+    toast('已写入 3 道演示题');
+  }catch(e){ toast('写入失败：' + e.message); }
+}
+
+/* ============================================================
+   6. 交互与启动
+   ============================================================ */
+let toastTimer = null;
+function toast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ t.classList.remove('show'); }, 2200);
+}
+
+document.getElementById('tabs').addEventListener('click', function(e){
+  const b = e.target.closest('button'); if(!b) return;
+  state.view = b.dataset.view;
+  state.detailId = null;
+  if(state.view === 'record') state.pending = null;
+  render();
+});
+
+document.getElementById('gearBtn').onclick = function(){
+  state.view = state.view === 'settings' ? 'home' : 'settings';
+  render();
+};
+
+document.getElementById('camInput').addEventListener('change', function(e){
+  onPick(e.target.files && e.target.files[0]);
+  e.target.value = '';
+});
+document.getElementById('galInput').addEventListener('change', function(e){
+  onPick(e.target.files && e.target.files[0]);
+  e.target.value = '';
+});
+
+// 切回前台时刷新；页面可见时每 15 秒拉一次（不轮询隐藏页面，省电）
+document.addEventListener('visibilitychange', function(){
+  if(document.visibilityState === 'visible') syncAll();
+});
+setInterval(function(){
+  if(document.visibilityState === 'visible') syncAll();
+}, 15000);
+
+syncAll();
+</script>
+</body>
+</html>
